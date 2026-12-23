@@ -19,8 +19,8 @@ function bcSell(c,o={}){
  for(let m=A+1;m<=end;m++){const i=bal*r;it+=i;cf[m]-=build/B-loan/B+i;bal+=loan/B}
  const gdv=c.saleable*price,n=c.units;
  const when=[...Array(n)].map((_,k)=>{const x=(k+1)*saleM/n,f=Math.floor(x),d=x-f;return end+Math.max(1,d>.5||(d===.5&&f%2)?f+1:f)});
- for(const m of when){const u=gdv/n*(1-.0118),p=Math.min(bal,u);bal-=p;cf[m]+=u-p}
- for(let m=end+1;m<=T;m++){const i=bal*r;it+=i;cf[m]-=i}
+ const sold=Array(T+1).fill(0),u=gdv/n*(1-.0118);for(const m of when)sold[m]++;
+ for(let m=end+1;m<=T;m++){const i=bal*r,got=sold[m]*u,p=Math.min(bal,got);it+=i;bal-=p;cf[m]+=got-p-i}
  cf[T]-=bal;const cost=land+duty+build+soft+it,profit=gdv*(1-.0118)-cost,tax=Math.max(0,profit)*c.bizTax;cf[T]-=tax;
  return{irr:bcIrr(cf),land,duty,build,soft,interest:it,project:cost,peak:bcPeak(cf),gdv,profit,after:profit-tax,months:T,even:cost/(c.saleable*(1-.0118))}}
 const BC_SET={

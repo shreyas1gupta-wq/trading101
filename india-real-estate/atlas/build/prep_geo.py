@@ -22,4 +22,6 @@ for _n,_i in {'Meerut':76,'Pimpri Chinchwad':77,'Kalyan Dombivali':78,'New Town 
 H={'quarters':list(w.index),'cities':{}}
 for c0 in w.columns:
     if c0 in pid.index: H['cities'][int(pid[c0])]=[None if pd.isna(x) else round(float(x),1) for x in w[c0]]
-gm=np.exp(np.log(w).mean(axis=1)); H['average50']=[round(float(x),1) for x in gm]; json.dump(H,open('data/price-history.json','w'),separators=(',',':')); print('history',len(H['cities']),os.path.getsize('data/price-history.json')//1024,'KB',H['quarters'][0],H['quarters'][-1],'avg50',H['average50'][0],H['average50'][-1])
+gm=np.exp(np.log(w).mean(axis=1)); H['average50']=[round(float(x),1) for x in gm];
+_c=pd.read_csv(S+'data/mospi_cpi_india_monthly.csv').set_index('month'); _n=_c['general_combined_2024base']; _o=_c['general_combined_2012base']; _s=_n.fillna(_o*(_n/_o)['2013-01':'2013-12'].mean()); H['cpi']=[round(float(_s.rolling(3).mean()[q]),2) for q in H['quarters']]
+json.dump(H,open('data/price-history.json','w'),separators=(',',':')); print('history',len(H['cities']),os.path.getsize('data/price-history.json')//1024,'KB',H['quarters'][0],H['quarters'][-1],'avg50',H['average50'][0],H['average50'][-1])

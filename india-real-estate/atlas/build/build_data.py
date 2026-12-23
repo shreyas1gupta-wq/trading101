@@ -33,7 +33,7 @@ for k,c,l,u,dc in hm: cm.append(dict(k=k,label=l,unit=u,dec=dc,grp='Heat, air an
 cm.append(dict(k='stretch',label='How stretched: price against pay',unit='times the average',dec=2,grp='Prices',as_of='2019-2026',src='Average of up to four affordability measures',url='',lic='',meaning='Average of up to four published price-to-income or payment-to-income measures, each against its own average'))
 C=[]
 for b in base:
-    i=int(b['id']); r=city.get(i,{}); o=dict(id=i,name=b['name'],group={'metro':'Metro','developing':'Developing'}.get(b['group'].lower(),'Metro' if b['group'].lower().startswith('metro') else 'Developing' if b['group'].lower().startswith('dev') else 'Pick'),state=b['state'],lat=num(b['lat']),lon=num(b['lon']))
+    i=int(b['id']); r=city.get(i,{}); o=dict(id=i,name=b['name'],group={'metro':'Metro','developing':'Developing','next':'Next'}.get(b['group'].lower(),'Metro' if b['group'].lower().startswith('metro') else 'Developing' if b['group'].lower().startswith('dev') else 'Pick'),state=b['state'],lat=num(b['lat']),lon=num(b['lon']))
     for x in CM: o[x[0]]=num(r.get(x[1]))
     for k,c,l,u,dc in hm: o[k]=num(haz.get(i,{}).get(c))
     o['stretch']=num(aff.get(i,{}).get('ratio_vs_avg')); o['pop']=num(r.get('pop_ua_2011')) or num(r.get('pop_city_2011'))

@@ -4,6 +4,24 @@ S = '/tmp/claude-0/s/368265425706/scratchpad/'
 os.makedirs(S + 'chk_builder', exist_ok=True); shutil.copy(S + 'routes/small_building_model.py', S + 'chk_builder/sbm.py')
 sys.path.insert(0, S + 'chk_builder')
 with contextlib.redirect_stdout(io.StringIO()): import sbm
+def sell_again(c, overrun, delay, sale_m):
+    """Written from the description, not from their code. Theirs charges no interest on the loan while finished floors wait for buyers."""
+    from scipy.optimize import brentq
+    land = c['land_area'] * c['land_rate']; duty = land * c['duty']; build = c['built_up'] * c['cost_sqft'] * (1 + overrun); soft = build * c['soft_pct'] + c['fixed_fees']
+    start, done = c['approval_m'], c['approval_m'] + c['build_m'] + delay; last = done + sale_m; rate = c['loan_rate'] / 12; n = c['n_units']; unit = c['saleable'] * c['sale_price'] / n * (1 - .0118)
+    sales = {}
+    for k in range(1, n + 1): m = done + max(1, round(k * sale_m / n)); sales[m] = sales.get(m, 0) + 1
+    owe = paid = 0.; flow = {0: -(land + duty)}; flow[start] = flow.get(start, 0) - soft; monthly = build / (done - start)
+    for m in range(start + 1, last + 1):
+        interest = owe * rate; paid += interest; x = -interest
+        if m <= done: x -= monthly * (1 - c['ltc']); owe += monthly * c['ltc']
+        else: got = sales.get(m, 0) * unit; back = min(owe, got); owe -= back; x += got - back
+        flow[m] = flow.get(m, 0) + x
+    cost = land + duty + build + soft + paid; profit = c['saleable'] * c['sale_price'] * (1 - .0118) - cost; flow[last] -= owe + max(0, profit) * .3432
+    f = [flow.get(m, 0.) for m in range(last + 1)]; npv = lambda i: sum(v / (1 + i) ** t for t, v in enumerate(f)); a, b = -.99 / 12, .5
+    r = None if npv(a) * npv(b) > 0 else (1 + brentq(npv, a, b, xtol=1e-13)) ** 12 - 1; run = low = 0
+    for v in f: run += v; low = min(low, run)
+    return dict(irr_after_tax=r, peak_equity=-low, breakeven_price_sqft=cost / (c['saleable'] * (1 - .0118)))
 rnd = random.Random(7); T = []
 def js(c, **o): return dict(own=False, plot=c['land_area'], landRate=c['land_rate'], duty=c['duty'], built=c['built_up'], cost=c['cost_sqft'], soft=c['soft_pct'], fixed=c['fixed_fees'], approval=c['approval_m'], build=c['build_m'], ltc=c['ltc'], rate=c['loan_rate'], tax=.312, bizTax=.3432, **o)
 for base in ('BLR', 'LKO'):
@@ -21,7 +39,7 @@ for n in range(150):
         for k in ('land_rate', 'built_up', 'cost_sqft', 'sale_price', 'saleable'): c[k] *= rnd.uniform(.6, 1.6)
         c['ltc'] = rnd.choice([0, .3, .5, .7]); c['loan_rate'] = rnd.uniform(.09, .16); c['n_units'] = rnd.randint(1, 9)
     kw = dict(overrun=.10, delay=3, sale_m=12) if not n else dict(overrun=rnd.uniform(0, .4), delay=rnd.randint(0, 14), sale_m=rnd.randint(1, 36))
-    r = sbm.sell(c, **kw)
+    r = sell_again(c, **kw)
     T.append(dict(m='sell', c=js(c, saleable=c['saleable'], price=c['sale_price'], units=c['n_units'], saleM=kw['sale_m'], overrun=kw['overrun'], delay=kw['delay']), want=[None if r['irr_after_tax'] is None else r['irr_after_tax'] * 100, r['peak_equity'], r['breakeven_price_sqft']]))
 json.dump(T, open(S + 'chk_builder/cases.json', 'w'))
 open(S + 'chk_builder/run.js', 'w').write("const b=require('" + S + "atlas/site/builder.js'),T=require('./cases.json');console.log(JSON.stringify(T.map(t=>{const r=t.m==='rent'?b.bcRent(t.c):b.bcSell(t.c);return[r.irr,r.peak,t.m==='rent'?r.worth:r.even]})))")
