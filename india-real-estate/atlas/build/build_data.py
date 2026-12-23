@@ -1,5 +1,6 @@
 """Merge every collected table into the atlas data files. Safe to rerun whenever a team delivers more."""
 import csv, json, os, re, math
+import sys as _s; _s.path.insert(0,'/tmp/claude-0/s/368265425706/scratchpad'); import places
 S='/tmp/claude-0/s/368265425706/scratchpad/'; R=S+'india/raw/'; O=S+'atlas/data/'
 def rows(f): return list(csv.DictReader(open(f,encoding='utf-8-sig'))) if os.path.exists(f) else []
 def num(x):
@@ -15,10 +16,10 @@ SD=cdef(*[R+f for f in ('states_economy_columns.csv','states_people_columns.csv'
 def by(f,k='id'): return {r[k]:r for r in rows(f)}
 city={}
 for f in ('cities_people.csv','cities_satellite.csv','cities_prices.csv','cities_economy.csv','cities_works_risk.csv','cities_risk.csv'):
-    for i,r in by(R+f).items():
+    for i,r in {**by(R+f),**(by(R+f.replace('cities_','next25_')) if places.READY else {})}.items():
         if i: city.setdefault(int(float(i)),{}).update({k:v for k,v in r.items() if v not in('',None)})
-aff={int(k):v for k,v in by(S+'aff_work/out/city_table_full.csv').items()}; haz={int(k):v for k,v in by(S+'forces/climate_water_hazards75.csv').items()}
-base=rows(S+'india/cities75.csv')
+aff={int(k):v for k,v in by(S+'aff_work/out/city_table_full.csv').items()}; haz={int(k):v for k,v in {**by(S+'forces/climate_water_hazards75.csv'),**(by(R+'next25_climate.csv') if places.READY else {})}.items()}
+base=rows(places.LIST)
 # key, column, label, unit, decimals, group, short note
 CM=[('white','jobs_white_collar_pct','White-collar workers, towns','%',0,'People and jobs'),('blue','jobs_blue_collar_pct','Blue-collar workers, towns','%',0,'People and jobs'),('it','jobs_it_pct','Software and IT workers','%',1,'People and jobs'),('mfg','jobs_manufacturing_pct','Factory workers','%',0,'People and jobs'),('grad25','graduates_25plus_pct_2025','Graduates among adults in 2025','%',0,'People and jobs'),('grad','grad_pct_25plus_best_2011','Graduates among adults in 2011 (used in the model)','%',0,'People and jobs'),('popg','cagr_dist_2001_2011','Population growth 2001-11','% a year',1,'People and jobs'),('rented','hh_rented_pct_distu_2011','Homes that are rented','%',0,'People and jobs'),
 ('inc','city_income_index_india100','Income per head, all India = 100','index',0,'Money'),('pay','pay_salaried_average_inr_month','Average salary','₹ a month',0,'Money'),('spend','household_spend_per_head_inr_month','Household spending per person','₹ a month',0,'Money'),('upi','upi_value_per_head_month_inr','UPI payments per person','₹ a month',0,'Money'),('dep','deposits_growth_10y_pa_pct','Growth of bank deposits 2012-22','% a year',1,'Money'),('hl','home_loans_per_head_2023_inr','Bank home loans per person','₹',0,'Money'),('cars','cars_per_1000_people_2025','New cars per 1,000 people in 2025','cars',0,'Money'),('cos','new_companies_growth_pa_pct','Growth of new companies 2017-22','% a year',1,'Money'),('air','airport_growth_10y_pa_pct','Growth of airport passengers, 10 years','% a year',1,'Money'),

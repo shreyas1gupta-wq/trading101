@@ -1,6 +1,129 @@
 {
-"title": "You were right that 30 years has an edge. It is real, small, and carried by white-collar work",
-"lede": "We tested your idea where long records exist: 407 US metros, 316 UK districts, cities in Korea, Japan and Malaysia, and 30 countries, then on 42 Indian cities. A second team rebuilt the US, UK and country tests from raw files and corrected them. Office work and degrees helped. City GDP growth and local inflation did not.",
+"dry": {
+"title": "Dry run: would our own rules have picked better Indian cities?",
+"lede": "We went back to every quarter from June 2018, used only what was known on that day, ranked 50 cities, then checked what prices did. Each cell shows how well the ranking held (1.00 perfect, 0 a coin toss) and how far the ten best-ranked cities beat the average, in points a year.",
+"cols": [
+"3 years later",
+"5 years later",
+"7 years later"
+],
+"rows": [
+{
+"l": "Our cycle-stage rule",
+"s": "built from world data, not from Indian results",
+"c": [
+{
+"v": -0.1,
+"g": -0.19,
+"t": "20 start dates, from -0.41 to +0.32. Leaving a year between choosing and measuring: +0.01"
+},
+{
+"v": 0.02,
+"g": 0.29,
+"t": "12 start dates, from -0.18 to +0.31. Leaving a year between choosing and measuring: +0.18"
+},
+{
+"v": 0.26,
+"g": 1.04,
+"t": "4 start dates, from +0.13 to +0.41. "
+}
+]
+},
+{
+"l": "Our rule plus land limits",
+"s": "what the 10-year screen uses",
+"c": [
+{
+"v": -0.03,
+"g": -0.62,
+"t": "20 start dates, from -0.27 to +0.43. Leaving a year between choosing and measuring: +0.07"
+},
+{
+"v": 0.07,
+"g": 0.1,
+"t": "12 start dates, from -0.11 to +0.25. Leaving a year between choosing and measuring: +0.23"
+},
+{
+"v": 0.29,
+"g": 1.26,
+"t": "4 start dates, from +0.15 to +0.43. "
+}
+]
+},
+{
+"l": "Buy last year's winners",
+"s": "",
+"c": [
+{
+"v": 0.28,
+"g": 1.66,
+"t": "20 start dates, from +0.04 to +0.45. Leaving a year between choosing and measuring: +0.15"
+},
+{
+"v": 0.12,
+"g": 0.8,
+"t": "12 start dates, from -0.10 to +0.37. Leaving a year between choosing and measuring: +0.13"
+},
+{
+"v": 0.22,
+"g": 0.91,
+"t": "4 start dates, from +0.18 to +0.33. "
+}
+]
+},
+{
+"l": "Buy the 5-year winners",
+"s": "",
+"c": [
+{
+"v": 0.18,
+"g": 1.0,
+"t": "20 start dates, from +0.02 to +0.38. Leaving a year between choosing and measuring: +0.01"
+},
+{
+"v": 0.0,
+"g": 0.23,
+"t": "12 start dates, from -0.08 to +0.12. Leaving a year between choosing and measuring: -0.15"
+},
+{
+"v": -0.2,
+"g": -1.01,
+"t": "4 start dates, from -0.24 to -0.13. "
+}
+]
+},
+{
+"l": "More graduates",
+"s": "no weight in our 10-year numbers",
+"c": [
+{
+"v": 0.32,
+"g": 2.63,
+"t": "20 start dates, from -0.01 to +0.60. Leaving a year between choosing and measuring: +0.40"
+},
+{
+"v": 0.43,
+"g": 2.61,
+"t": "12 start dates, from +0.25 to +0.57. Leaving a year between choosing and measuring: +0.49"
+},
+{
+"v": 0.51,
+"g": 2.66,
+"t": "4 start dates, from +0.49 to +0.53. "
+}
+]
+}
+],
+"reading": [
+"Winners keep winning for about three years. Part of that is the index itself, which averages four quarters, but the lead is still there if you wait a year before measuring.",
+"By year seven it turns round: the 5-year winners lagged, and our rule, which is wary of them, was right. That matches the US, UK and Malaysia.",
+"Our rule is no use for a 3-year trade. Do not use the 10-year list to flip.",
+"Graduates did best of all here, but every window sits inside the 2020 to 2026 boom. From 2013 to 2020 the same rule lost, so we do not lean on it for ten years.",
+"The 7-year column rests on four overlapping start dates. Treat it as one test passed, not four."
+]
+},
+"title": "You were right that 30 years has an edge. It is small, and abroad it came from white-collar work",
+"lede": "We tested your idea where long records exist: 407 US metros, 316 UK districts, cities in Korea, Japan and Malaysia, and 30 countries. A second team rebuilt the tests and corrected them. Office work and degrees helped there. City GDP growth and local inflation did not. In India the same link shows only after 2020, and registered sale prices do not confirm it yet.",
 "gaps": {
 "title": "How far strong places beat weak ones over 30 years",
 "note": "Points of price growth a year after inflation, top fifth of places against bottom fifth, using only facts known at the start. The line is the plausible range. Chance alone can produce the country result.",
@@ -56,6 +179,99 @@
 }
 ]
 },
+"after": {
+"title": "What homes did in the 30 years after other countries passed India's income level",
+"note": "Percent a year after inflation. Filled dot: home prices. Ring: income per head. The middle country managed 1.8% and prices trailed incomes in 12 of 13. France is counted but not drawn: 8.5% a year from prices crushed by war and rent control. Seven countries that passed this level before 1931 did worse, with a middle of about zero, but their 30 years hold a depression and a world war.",
+"rows": [
+{
+"l": "Japan",
+"s": "from 1964",
+"p": 3.5,
+"i": 4.21
+},
+{
+"l": "Spain",
+"s": "from 1971",
+"p": 2.95,
+"i": 3.55
+},
+{
+"l": "Malaysia",
+"s": "from 1991",
+"p": 2.66,
+"i": 3.52
+},
+{
+"l": "Finland",
+"s": "from 1955",
+"p": 2.16,
+"i": 3.48
+},
+{
+"l": "Ireland",
+"s": "from 1965",
+"p": 1.94,
+"i": 3.75
+},
+{
+"l": "Italy",
+"s": "from 1970",
+"p": 1.79,
+"i": 2.52
+},
+{
+"l": "Colombia",
+"s": "from 1993",
+"p": 1.13,
+"i": 1.91
+},
+{
+"l": "Thailand",
+"s": "from 1992",
+"p": 0.52,
+"i": 2.26
+},
+{
+"l": "Norway",
+"s": "from 1949",
+"p": 0.49,
+"i": 3.44
+},
+{
+"l": "Portugal",
+"s": "from 1988",
+"p": 0.27,
+"i": 1.86
+},
+{
+"l": "Sweden",
+"s": "from 1939",
+"p": 0.09,
+"i": 2.81
+},
+{
+"l": "Korea",
+"s": "from 1986; Seoul flats 1.5",
+"p": -0.42,
+"i": 4.47
+},
+{
+"l": "India, our setting",
+"s": "2026 to 2056, range -0.6 to 4.0",
+"p": 1.7,
+"a": -0.6,
+"b": 4.0,
+"hot": true
+}
+]
+},
+"after_means": [
+"Homes did not keep up with incomes, even in fast growers. Plan on home prices rising about 1 to 2 points a year faster than inflation over 30 years, not 5.",
+"Most of a long-run return is therefore rent, price paid and costs. A flat earning 4% rent beats a bare plot unless the plot outgrows it by about 2.3 points a year.",
+"Leaving France aside, these countries ranged from -0.4% to 3.5% a year. That is why our 30-year band is wide.",
+"India so far fits the low end: lenders' valuations in 50 cities have only kept pace with inflation since 2013, while incomes grew far faster.",
+"In a separate set of 13 countries with long records, 11 saw a real fall of 15% or more. Those that recovered needed a median of 16 years from the old peak to regain it."
+],
 "worth": {
 "title": "What the city edge is worth next to things you control",
 "max": 2.4,
@@ -209,7 +425,7 @@ null
 "note": "Rank correlations averaged over start years. A dot means not tested. UK factory share was -0.39 across districts. The inflation result for countries comes only from windows that began before 1980. In India the 2025 white-collar share lines up at +0.46 and blue-collar at -0.40, but those were measured after the price rise, so they are not forecasts."
 },
 "horizon": {
-"title": "In India the graduate edge also grows with time",
+"title": "In India the graduate link looks stronger over longer spans",
 "note": "Rank correlation between the 2011 share of graduates and price growth across 42 cities, average over all start dates. The 12-year bar rests on 4 overlapping starts.",
 "rows": [
 {
@@ -251,8 +467,8 @@ null
 ]
 },
 "burst": {
-"title": "But it arrives in bursts",
-"note": "The same link for each one-year window, by start year. Nearly all of it came after 2020. In the window we committed to before looking (2013 to 2024) it was only +0.07, a fail. Extended to March 2026 it is +0.36, and about 2 in 100 random maps do as well.",
+"title": "But it came in one burst, not steadily",
+"note": "The same link for each one-year window, by start year. Nearly all of it came after 2020. In the window we committed to before looking (2013 to 2024) it was only +0.07, a fail. Extended to March 2026 it is +0.36, and about 2 in 100 random maps do as well. A separate agent then tried to break it: over the whole period, 59 in 100 random searches through 162 facts find something as good; for 2018 to 2026 only 3 in 100 do.",
 "rows": [
 {
 "l": "2013",
@@ -435,7 +651,7 @@ null
 ]
 },
 "held": [
-"Share of graduates or white-collar workers: right sign in the US at every start, in UK cities, and in India for 2013-26 inside all four regions.",
+"Share of graduates or white-collar workers: right sign in the US at every start and in UK cities. In India only since 2020, and registered prices do not confirm it, so it gets a small weight at 30 years and none at 10.",
 "Land that cannot be built on: the strongest single fact in the US. No link in India for 2013-26, so it gets a small weight here.",
 "Being a large city: right sign in four Asian countries, but small.",
 "A steep recent run-up is a warning: leaders lagged over the next 10 years in the US and UK, and over 30 in Japan.",
@@ -444,6 +660,7 @@ null
 "failed": [
 "Past city or state GDP growth predicted nothing in the US, Japan, China or across countries. Growth in income per head barely repeats: the link between one period and the next is about zero for Indian states.",
 "Even knowing city output growth in advance did not line up with Indian city prices since 2013 (16 cities with data).",
+"In India, graduate cities lagged from 2013 to 2020 and led from 2020 to 2026. One boom is not a rule. Expect long waits and then a burst.",
 "Local inflation made no difference in the US. Inflation lifts all cities together.",
 "Factory share changes sign from decade to decade. Factories bring jobs first and homes last.",
 "State capitals show no extra growth once you allow for what they already cost.",

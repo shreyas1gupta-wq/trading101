@@ -1,0 +1,111 @@
+{
+"title": "If part of the price is asked for in cash",
+"lede": "Unrecorded cash is still common. Only Mumbai has been measured: about 13% of value went unrecorded in 2013-22. Everything else below is an estimate, and the ranges are wide.",
+"seg": {
+"h": "Share of the price that tends to go unrecorded",
+"rows": [
+{
+"l": "First allotment by an authority",
+"a": 0,
+"b": 1
+},
+{
+"l": "New flat, large developer",
+"a": 0,
+"b": 5
+},
+{
+"l": "Resale flat, metro",
+"a": 5,
+"b": 20
+},
+{
+"l": "New flat, small builder",
+"a": 5,
+"b": 30
+},
+{
+"l": "Resale, smaller city",
+"a": 15,
+"b": 40
+},
+{
+"l": "Private plot",
+"a": 20,
+"b": 55
+},
+{
+"l": "Farmland, city edge",
+"a": 25,
+"b": 65
+}
+],
+"note": "Estimates ordered by evidence: a Mumbai registration study (2013-22), a Karnataka state audit (2015-18) and a survey of 20,144 buyers (November 2025, 66% paid some cash). Levels could be wrong by 10 points."
+},
+"honest": {
+"h": "What it costs you to go along, on a ₹1 crore home with ₹25 lakh left off the deed",
+"p": [
+"Your loan shrinks. At 75% lending the bank gives about ₹56 lakh, not ₹75 lakh, so you need ₹19 lakh more of your own money.",
+"You pay the seller's tax later. ₹25 lakh missing from your cost adds about ₹3.1 lakh to your capital-gains tax when you sell.",
+"The penalty is large. Receiving ₹2 lakh or more in cash brings a penalty equal to the amount. Unexplained investment is taxed at 30% from 2026-27, and commentators put tax and penalty together near 90%. Check the enacted text with a tax adviser.",
+"Benami dealing carries 1 to 7 years in prison and a fine of up to 25% of market value.",
+"You have no proof of what you paid if the deal goes to court."
+]
+},
+"market": {
+"h": "What it does to prices and statistics",
+"p": [
+"Registered prices understate the true price and overstate its growth. If recording rises from 80% to 90% of value over 10 years, the index gains a false 1.2 points a year.",
+"The two official indices disagree. After inflation, registered prices (Reserve Bank) rose 0.9% a year from early 2014 to early 2025, while lenders' valuations (National Housing Bank) fell 0.5% a year. This atlas uses the lenders' valuations.",
+"Demonetisation in November 2016 cut new-home sales in eight cities by 44% in one quarter. Valuation growth went from 7.8% a year to zero by March 2018, but the new regulator and sales tax arrived in the same months, so no one can say how much was cash.",
+"We looked for a hidden premium that disappears as deals go on the record. Four tests found none, but they are weak."
+]
+},
+"guard": {
+"h": "How to protect yourself",
+"p": [
+"Pay only through a bank. Walk away from a price quoted in two parts.",
+"Get a bank valuation early, and compare the asked price with registered deals in the same building.",
+"Be wary of a resale deed whose value exactly equals the official rate.",
+"Prefer sellers with little reason to ask for cash: large developers, authorities, banks and companies."
+]
+},
+"sources": [
+{
+"title": "A Bad Bunch: under-reporting in Mumbai property (working paper, December 2022)",
+"url": "https://www.maxwell.syr.edu/docs/default-source/research/cpr/property-tax-webinar-series/2022-2023/anagol-paper-accessible.pdf?sfvrsn=b1f97663_3"
+},
+{
+"title": "Karnataka state audit of stamp duty, report 1 of 2019",
+"url": "https://cag.gov.in/uploads/download_audit_report/2019/Chapter_3_Stamp_Duty_and_Resistration_Fee_Report_No_1_of_2019_Revenue_Sector_Government_of_Karnataka.pdf"
+},
+{
+"title": "LocalCircles survey of property buyers, November 2025",
+"url": "https://www.localcircles.com/a/press/page/black-money-corruption-survey"
+},
+{
+"title": "Home sales in October to December 2016, Business Standard",
+"url": "https://www.business-standard.com/article/companies/home-sales-down-44-in-oct-dec-2016-117011001564_1.html"
+},
+{
+"title": "Supreme Court direction to registrars on cash, LiveLaw",
+"url": "https://www.livelaw.in/amp/supreme-court/courts-sros-must-report-to-income-tax-authorities-if-suitsdeeds-mention-cash-transactions-above-2-lakh-289544"
+},
+{
+"title": "Cash limits under the Income-tax Act 2025",
+"url": "https://calcguru.in/cash-transaction-limits-269st-40a3-penalty/"
+},
+{
+"title": "Finance Act 2026 on unexplained income",
+"url": "https://thetaxtalk.com/2026/05/unexplained-credit-relief-the-finance-act-2026-gives-with-one-hand-takes-away-with-the-other/"
+},
+{
+"title": "Benami property, Income Tax Department",
+"url": "https://www.incometaxindia.gov.in/documents/d/guest/FAQs-on-Benami-Property"
+},
+{
+"title": "Reserve Bank of India house price index",
+"url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64079"
+}
+]
+}

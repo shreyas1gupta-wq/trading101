@@ -1,38 +1,44 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>India property atlas</title>
-<meta name="claude:search" content="An interactive atlas of Indian property: a map of 36 states and 75 cities and growth corridors, with price, jobs, land and climate facts, 1 to 30 year price ranges, satellite growth maps, the evidence behind a small 30-year edge, a deal calculator and every source. A person clicks places on the map, sorts tables and tests a purchase. White land on a blue sea with red and blue dots, like a survey sheet.">
+<meta name="claude:search" content="An interactive atlas of Indian property: a map of 36 states and 100 cities and growth corridors, with price, jobs, land and climate facts, 1 to 30 year price ranges, satellite growth maps, the evidence behind a small 30-year edge, a deal calculator, a building calculator and every source. A person clicks places on the map, sorts tables and tests a purchase. White land on a blue sea with red and blue dots, like a survey sheet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
-<link rel="stylesheet" href="atlas.css"></head><body>
+<link rel="stylesheet" href="atlas.css"></head><body data-hide="best,works,ways,patterns,proxies,listed">
 <header><a class="brand" href="#map">India property atlas</a>
-<nav class="scroll" aria-label="Sections"><a href="#map">Map</a><a href="#places">Places</a><a href="#states">States</a><a href="#edge">30-year edge</a><a href="#proxies">Early signals</a><a href="#deal">Deal check</a><a href="#sources">Sources</a></nav></header>
+<nav class="scroll" aria-label="Sections"><a href="#map">Map</a><a href="#best">Best 25</a><a href="#places">Places</a><a href="#states">States</a><a href="#works">Works</a><a href="#ways">Ways to invest</a><a href="#deal">Deal check</a><a href="#build">Build check</a><a href="#patterns">Patterns</a><a href="#futures">30 years</a><a href="#proxies">Signals</a><a href="#sources">Sources</a></nav></header>
 <main>
 <section id="v-map" class="view sea">
  <div class="mapgrid">
   <div class="intro"><h1 id="maptitle">Picking the right city lifts your odds from 50 to about 60 in 100</h1>
-   <p class="lede">Each dot is one of 75 places, coloured by its chance of beating the average Indian city on price over 30 years, after inflation. The best scores <b id="best"></b>, the worst <b id="worst"></b>. The price you pay and the rent you earn matter more than the city.</p>
+   <p class="lede">Each dot is one of <span class="np">75</span> places, coloured by its chance of beating the average Indian city on price over 30 years, after inflation. The best scores <b id="best"></b>, the worst <b id="worst"></b>. The price you pay and the rent you earn matter more than the city.</p>
    <label for="dotby">Colour the dots by</label><select id="dotby"></select>
    <label for="landby">Shade the states by</label><select id="landby"></select>
    <div id="legend" aria-live="polite"></div>
    <div class="zoom" role="group" aria-label="Zoom"><button data-z="india" aria-pressed="true">All India</button><button data-z="delhi">Delhi region</button><button data-z="mumbai">Mumbai region</button><button data-z="south">South</button></div>
   </div>
-  <div class="mapbox"><svg id="mapsvg" role="img" aria-label="Map of India with 75 places"></svg></div>
+  <div class="mapbox"><svg id="mapsvg" role="img" aria-label="Map of India with a dot for every place covered"></svg></div>
   <aside id="pick" class="card" aria-live="polite"></aside>
  </div>
- <div class="wrap"><h2 id="ranktitle">All 75 places in order</h2><p id="ranknote" class="mut"></p><div id="rank"></div></div>
+ <div class="wrap"><h2 id="ranktitle">All <span class="np">75</span> places in order</h2><p id="ranknote" class="mut"></p><div id="rank"></div></div>
 </section>
-<section id="v-places" class="view" hidden><div class="wrap"><h1>Compare the 75 places</h1><p class="lede">Tap a heading to sort. A blank means no trustworthy figure exists, not zero.</p>
+<section id="v-places" class="view" hidden><div class="wrap"><h1>Compare the <span class="np">75</span> places</h1><p class="lede">Tap a heading to sort. A blank means no trustworthy figure exists, not zero.</p>
  <div class="tools"><div class="seg" role="group" aria-label="Group" id="grp"></div><label class="find" for="q"><span>Find a place or state</span><input id="q" type="search" autocomplete="off"></label></div>
  <div class="scroll"><table id="ptab" class="data"></table></div></div></section>
 <section id="v-states" class="view" hidden><div class="wrap"><h1>36 states and territories</h1><p class="lede">Income, jobs, ageing, debt and the rules for buying. Tap a row for the full page.</p>
  <div class="scroll"><table id="stab" class="data"></table></div></div></section>
 <section id="v-place" class="view" hidden></section>
+<section id="v-best" class="view" hidden></section>
+<section id="v-works" class="view" hidden></section>
+<section id="v-ways" class="view" hidden></section>
+<section id="v-patterns" class="view" hidden></section>
+<section id="v-futures" class="view" hidden></section>
 <section id="v-edge" class="view" hidden></section>
 <section id="v-proxies" class="view" hidden></section>
 <section id="v-deal" class="view" hidden></section>
+<section id="v-build" class="view" hidden></section>
 <section id="v-sources" class="view" hidden></section>
 </main>
 <footer class="wrap"><p>Built 23 December 2026 from public data. Estimates are odds and ranges, not advice. State boundaries follow the Survey of India outline.</p></footer>
 <div id="tip" role="status" hidden></div>
-<script src="atlas.js"></script></body></html>
+<script src="builder.js"></script><script src="atlas.js"></script></body></html>

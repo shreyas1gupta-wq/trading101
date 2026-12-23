@@ -1,9 +1,11 @@
 # India property atlas
 
-A static page: a map of 36 states and territories and 75 cities and growth corridors, 1 to 30 year price ranges with odds, satellite growth maps, the evidence behind the small 30-year edge, and a deal calculator.
+A static page: a map of 36 states and territories and 75 cities and growth corridors, 1 to 30 year price ranges with odds, satellite growth maps, the evidence behind the small 30-year edge, six futures to 2056, where each city stands in its price cycle, a deal calculator and a building calculator.
 
 - `site/` is the page. Serve the folder with any web server and open `index.html`.
 - `build/` holds the scripts that merge the collected tables, check the pages and test every control.
+- `build/check_builder.py` compares the building calculator with a separate Python model on 300 projects; `build/check_deal.py` does the same for the deal calculator.
+- `../research/dry_run.py` replays the city rules on past dates with only what was known then.
 - `../research/` holds the tests: which facts known in advance ranked cities, how long city leads last, and the rig that scores every candidate signal the same way.
 
 Left out on purpose, because their owners keep the rights: flat prices and rent yields from Knight Frank, CREDAI and Liases Foras, Global Property Guide and Magicbricks, and the written city and state pages that quote them. The page runs without them and shows blanks.

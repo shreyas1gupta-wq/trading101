@@ -11,9 +11,10 @@ def irr(price,rent,buy,yrs,real,infl=4,tax=.312,lost=.35,rg=.04,uc=False,disc=0,
     cost=price*(1+buy/100+(.05 if uc else 0)+.0118); mkt=price/(1-disc); sale=mkt*((1+real/100)*(1+infl/100))**yrs*(1-.0118); L=price*loan
     flows=[-(cost-L)]; r=rate/12; emi=L*r/(1-(1+r)**-240) if L else 0; bal=L
     for t in range(1,yrs+1):
-        R=rent*12*(1+rg)**(t-1); x=R*(1-lost)-R*.95*.7*tax
+        R=rent*12*(1+rg)**(t-1); x=R*(1-lost); paid=0
         for m in range(12):
-            if bal>1e-6: i=bal*r; p=min(bal,emi-i); bal-=p; x-=i+p
+            if bal>1e-6: i=bal*r; p=min(bal,emi-i); bal-=p; x-=i+p; paid+=i
+        x-=max(0,R*.95*.7-paid)*tax
         flows.append(x)
     flows[-1]+=sale-.13*max(0,sale-cost)-bal
     return brentq(lambda c:sum(f/(1+c)**t for t,f in enumerate(flows)),-.6,1.5)*100
