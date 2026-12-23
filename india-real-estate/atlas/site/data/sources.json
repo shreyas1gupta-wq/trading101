@@ -1,0 +1,92 @@
+{
+"method": [
+{
+"h": "How the 30-year odds are made",
+"p": [
+"Every place starts at 50 in 100, a coin toss against the average Indian city.",
+"The 2011 share of graduates moves a place by up to 0.20 points of yearly price growth either way. This is the only effect tested over decades abroad and checked in India.",
+"Eight specialists judged other forces: land and building rules, factories, people moving, state finances, AI, heat and water, and price against pay. Their combined size was cut to about a quarter, so that the best fifth of places beats the worst fifth by 0.45 points a year. That is what the tests abroad support.",
+"A single city strays from its estimate by about 1 point a year over 30 years. Dividing the first number by the second gives the odds, which is why none falls far from 50.",
+"We re-weighted the forces 2,000 ways at random. A place marked with a dot kept its position in at least 9 of 10."
+]
+},
+{
+"h": "How the price ranges are made",
+"p": [
+"1, 3 and 5 years: the middle equals inflation (4.0% a year, the average of the last three years). No city rule beat this in tests on 50 Indian cities.",
+"10 years: the middle is 1% a year above inflation, trimmed for places whose prices ran up fast in the last five years.",
+"30 years: the middle is 1.7% a year above inflation. Tests on 30 countries point to 1.5% to 2.0% for India once ageing is counted.",
+"Ranges come from how home prices behaved in up to 57 countries, plus how far single Indian cities strayed from the average.",
+"Since June 2013 the average of 50 Indian cities has grown only 0.2% a year faster than inflation."
+]
+},
+{
+"h": "What to distrust",
+"p": [
+"Official city indices are lenders' valuations averaged over four quarters. Turns show late and small.",
+"The last census was in 2011. The next counts people in February 2027 and will move many figures here.",
+"Flat prices from different firms use different areas and kinds of price. Use the 2023 carpet-price column to rank places and the newest price only to describe one place.",
+"Satellite built-up figures after 2018 are extrapolated by the publisher.",
+"White- and blue-collar shares for single places come from small samples. The gap between two places is often within the error.",
+"Rent yields exist for about 14 places only."
+]
+}
+],
+"lists": [
+{
+"h": "Main sources",
+"items": [
+{
+"t": "National Housing Bank, reports with the RESIDEX city index",
+"url": "https://www.nhb.org.in/",
+"d": "Official flat price index for 50 cities, 2013 to March 2026. Reuse with credit"
+},
+{
+"t": "Reserve Bank of India, Handbook of Statistics on Indian States",
+"url": "https://rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook%20of%20Statistics%20on%20Indian%20States",
+"d": "State income, debt, loans and inflation"
+},
+{
+"t": "MoSPI labour force survey 2025 and price index",
+"url": "https://www.mospi.gov.in/",
+"d": "Jobs, pay, education, inflation and rents"
+},
+{
+"t": "Census of India 2011",
+"url": "https://censusindia.gov.in/",
+"d": "Graduates, people, homes and migration"
+},
+{
+"t": "European Commission JRC, Global Human Settlement Layer",
+"url": "https://human-settlement.emergency.copernicus.eu/",
+"d": "Built-up land 1975 to 2020. CC BY 4.0"
+},
+{
+"t": "Earth Observation Group, VIIRS night lights",
+"url": "https://eogdata.mines.edu/products/vnl/",
+"d": "Yearly night light, 2012 to 2025. CC BY 4.0"
+},
+{
+"t": "India Geodata",
+"url": "https://yashveeeeeeer.github.io/india-geodata/",
+"d": "District tables and the Survey of India state outline"
+},
+{
+"t": "Rajya Sabha and Lok Sabha answers",
+"url": "https://sansad.in/",
+"d": "Metro, airport and corridor status, December 2026"
+},
+{
+"t": "Knight Frank India, July to September 2026",
+"url": "https://content.knightfrank.com/research/3138/documents/en/india-real-estate-residential-market-jul-sep-2026-13033.pdf",
+"d": "Asking prices in eight cities. Quoted with credit"
+},
+{
+"t": "CREDAI and Liases Foras, July to September 2023",
+"url": "https://www.credai.org/knowledge-center/credai-reports/reports/21.pdf",
+"d": "Carpet prices on one method for 50 places. Quoted with credit"
+}
+]
+}
+]
+}

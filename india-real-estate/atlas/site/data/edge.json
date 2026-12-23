@@ -1,0 +1,507 @@
+{
+"title": "You were right that 30 years has an edge. It is real, small, and carried by white-collar work",
+"lede": "We tested your idea where long records exist: 407 US metros, 316 UK districts, cities in Korea, Japan and Malaysia, and 30 countries, then on 42 Indian cities. A second team rebuilt the US, UK and country tests from raw files and corrected them. Office work and degrees helped. City GDP growth and local inflation did not.",
+"gaps": {
+"title": "How far strong places beat weak ones over 30 years",
+"note": "Points of price growth a year after inflation, top fifth of places against bottom fifth, using only facts known at the start. The line is the plausible range. Chance alone can produce the country result.",
+"rows": [
+{
+"l": "US metros",
+"s2": "407 places, starts 1978-96",
+"s": "Plus a separate check on 30 cities from 1943",
+"m": 0.6,
+"a": 0,
+"b": 1.2
+},
+{
+"l": "UK cities",
+"s2": "120 commuting areas, 1995-2026",
+"s": "Zero inside a single region",
+"m": 0.4,
+"a": 0,
+"b": 0.8
+},
+{
+"l": "UK districts",
+"s2": "316 places, 1995-2026",
+"s": "The sign flips for starts around 2000",
+"m": 0.3,
+"a": -0.1,
+"b": 0.7
+},
+{
+"l": "Korea, Malaysia, Japan",
+"s2": "480 places, starts 1983-96",
+"s": "Average cut back because the countries disagree: Korea 2.5, Malaysia 0.7, Japan -0.1",
+"m": 0.4,
+"a": -0.1,
+"b": 2.5
+},
+{
+"l": "Whole countries",
+"s2": "30 countries since 1950",
+"s": "Not distinguishable from zero",
+"m": 0.2,
+"a": -0.8,
+"b": 1.1
+},
+{
+"l": "Used for India",
+"s2": "our setting",
+"s": "Best fifth about +0.22, worst fifth about -0.22 points a year",
+"m": 0.45,
+"a": 0,
+"b": 0.9,
+"hot": true
+}
+]
+},
+"worth": {
+"title": "What the city edge is worth next to things you control",
+"max": 2.4,
+"rows": [
+{
+"l": "A flat that earns rent instead of a bare plot",
+"v": 2.27
+},
+{
+"l": "1 point more rent yield",
+"v": 0.65
+},
+{
+"l": "Best fifth of cities instead of worst",
+"v": 0.45,
+"hot": true
+},
+{
+"l": "10% off the price, held 30 years",
+"v": 0.35
+},
+{
+"l": "Duty and fees of 5% instead of 9%",
+"v": 0.13
+}
+],
+"note": "Points of return a year over 30 years. Hold for 10 years instead and 10% off the price is worth 1.05 points a year, more than twice the city edge."
+},
+"matrix": {
+"title": "Which starting facts ranked places over the next 30 years",
+"lede": "1.00 would be a perfect ranking, 0 is useless, a minus sign means it pointed the wrong way. India covers 13 years only.",
+"cols": [
+"US metros",
+"UK cities",
+"Japan",
+"Korea",
+"Malaysia",
+"Countries",
+"India, 13 years"
+],
+"rows": [
+[
+"Degrees or white-collar work",
+[
+0.34,
+0.47,
+-0.01,
+null,
+null,
+null,
+0.36
+]
+],
+[
+"Factory or blue-collar work",
+[
+-0.25,
+null,
+0.01,
+-0.11,
+null,
+null,
+-0.13
+]
+],
+[
+"Past income or GDP growth",
+[
+0.1,
+null,
+-0.12,
+null,
+null,
+-0.21,
+null
+]
+],
+[
+"Past population growth",
+[
+0.24,
+0.37,
+-0.06,
+0.59,
+0.02,
+0.06,
+0.05
+]
+],
+[
+"City size",
+[
+0.1,
+null,
+0.08,
+0.38,
+0.28,
+null,
+-0.15
+]
+],
+[
+"Land that cannot be built on",
+[
+0.45,
+null,
+null,
+null,
+null,
+null,
+0.0
+]
+],
+[
+"High starting price",
+[
+0.41,
+null,
+null,
+null,
+null,
+0.0,
+null
+]
+],
+[
+"Recent price run-up",
+[
+-0.09,
+null,
+-0.45,
+0.19,
+-0.15,
+-0.03,
+null
+]
+],
+[
+"Past inflation",
+[
+0.0,
+null,
+null,
+null,
+null,
+0.29,
+null
+]
+]
+],
+"note": "Rank correlations averaged over start years. A dot means not tested. UK factory share was -0.39 across districts. The inflation result for countries comes only from windows that began before 1980. In India the 2025 white-collar share lines up at +0.46 and blue-collar at -0.40, but those were measured after the price rise, so they are not forecasts."
+},
+"horizon": {
+"title": "In India the graduate edge also grows with time",
+"note": "Rank correlation between the 2011 share of graduates and price growth across 42 cities, average over all start dates. The 12-year bar rests on 4 overlapping starts.",
+"rows": [
+{
+"l": "1 year",
+"s": "1y",
+"v": 0.11,
+"t": "42 start dates, from -0.35 to +0.56"
+},
+{
+"l": "3 years",
+"s": "3y",
+"v": 0.06,
+"t": "34 start dates, from -0.38 to +0.61"
+},
+{
+"l": "5 years",
+"s": "5y",
+"v": 0.09,
+"t": "26 start dates, from -0.31 to +0.58"
+},
+{
+"l": "8 years",
+"s": "8y",
+"v": 0.16,
+"t": "20 start dates, from -0.19 to +0.54"
+},
+{
+"l": "10 years",
+"s": "10y",
+"v": 0.22,
+"t": "12 start dates, from -0.03 to +0.43"
+},
+{
+"l": "12 years",
+"s": "12y",
+"v": 0.37,
+"t": "4 start dates, from +0.36 to +0.38"
+}
+]
+},
+"burst": {
+"title": "But it arrives in bursts",
+"note": "The same link for each one-year window, by start year. Nearly all of it came after 2020. In the window we committed to before looking (2013 to 2024) it was only +0.07, a fail. Extended to March 2026 it is +0.36, and about 2 in 100 random maps do as well.",
+"rows": [
+{
+"l": "2013",
+"s": "'13",
+"v": 0.01
+},
+{
+"l": "2014",
+"s": "'14",
+"v": -0.03
+},
+{
+"l": "2015",
+"s": "'15",
+"v": -0.35
+},
+{
+"l": "2016",
+"s": "'16",
+"v": -0.11
+},
+{
+"l": "2017",
+"s": "'17",
+"v": -0.06
+},
+{
+"l": "2018",
+"s": "'18",
+"v": 0.12
+},
+{
+"l": "2019",
+"s": "'19",
+"v": -0.16
+},
+{
+"l": "2020",
+"s": "'20",
+"v": 0.18
+},
+{
+"l": "2021",
+"s": "'21",
+"v": 0.15
+},
+{
+"l": "2022",
+"s": "'22",
+"v": 0.35
+},
+{
+"l": "2023",
+"s": "'23",
+"v": 0.5
+},
+{
+"l": "2024",
+"s": "'24",
+"v": 0.46
+}
+]
+},
+"ten": {
+"title": "At 10 years, recent winners usually lag",
+"note": "Points of price growth a year after inflation over the next 10 years: places that rose most in the previous 3 to 5 years (10 in the UK) against those that rose least. India: 2007-15 leaders over 2015-25, 25 cities. This is the strongest 10-year signal we found, so the 10-year odds trim places that have just run up.",
+"rows": [
+{
+"l": "US",
+"v": -2.0,
+"t": "410 metros, 34 start years, same on two indices"
+},
+{
+"l": "UK",
+"v": -1.2,
+"t": "316 districts, 12 start years"
+},
+{
+"l": "India",
+"v": -0.8,
+"t": "25 cities, one window. A second test on 50 cities gives -2.7 for years 2 to 8, from 8 overlapping starts"
+},
+{
+"l": "Malaysia",
+"v": -0.9,
+"t": "14 states, 23 start years"
+},
+{
+"l": "Japan",
+"v": 0.0,
+"t": "539 cities, 29 start years, swings from -8.6 to +3.8"
+},
+{
+"l": "China",
+"v": 0.4,
+"t": "70 cities, 8 start years"
+},
+{
+"l": "Korea",
+"v": 0.5,
+"t": "24 cities, 26 start years"
+}
+]
+},
+"towns": {
+"title": "Planned new cities usually miss their target",
+"note": "Share of planned towns that reached at least 80% of planned population. Navi Mumbai reached 53% of its target by 2011, Putrajaya 39% by 2020.",
+"rows": [
+{
+"l": "Britain",
+"s": "10 of 11 towns on the 1963 list, by 2001",
+"v": 91
+},
+{
+"l": "Hong Kong",
+"s": "5 of 9, by 2012",
+"v": 56
+},
+{
+"l": "Japan",
+"s": "419 towns begun by 1990, counted in 2020",
+"v": 24
+},
+{
+"l": "Named flagships",
+"s": "3 of 16, hand-picked",
+"v": 19
+},
+{
+"l": "Egypt",
+"s": "0 of 14 desert cities after 20 years or more",
+"v": 0
+}
+]
+},
+"fade": {
+"title": "City leads last about three years, then reverse",
+"note": "Does a city that beat the average this year beat it again some years later? Correlation of yearly gaps across 50 Indian cities, 2013 to 2026. Part of the first bar comes from the index being a four-quarter average.",
+"rows": [
+{
+"l": "1 year",
+"s": "1y",
+"v": 0.17
+},
+{
+"l": "2 years",
+"s": "2y",
+"v": 0.1
+},
+{
+"l": "3 years",
+"s": "3y",
+"v": 0.08
+},
+{
+"l": "4 years",
+"s": "4y",
+"v": -0.01
+},
+{
+"l": "5 years",
+"s": "5y",
+"v": 0.03
+},
+{
+"l": "6 years",
+"s": "6y",
+"v": -0.05
+},
+{
+"l": "7 years",
+"s": "7y",
+"v": -0.16
+},
+{
+"l": "8 years",
+"s": "8y",
+"v": -0.24
+}
+]
+},
+"held": [
+"Share of graduates or white-collar workers: right sign in the US at every start, in UK cities, and in India for 2013-26 inside all four regions.",
+"Land that cannot be built on: the strongest single fact in the US. No link in India for 2013-26, so it gets a small weight here.",
+"Being a large city: right sign in four Asian countries, but small.",
+"A steep recent run-up is a warning: leaders lagged over the next 10 years in the US and UK, and over 30 in Japan.",
+"Rent: strong cities paid less rent. In the UK that cost about 1 point a year, enough to cancel the price lead."
+],
+"failed": [
+"Past city or state GDP growth predicted nothing in the US, Japan, China or across countries. Growth in income per head barely repeats: the link between one period and the next is about zero for Indian states.",
+"Even knowing city output growth in advance did not line up with Indian city prices since 2013 (16 cities with data).",
+"Local inflation made no difference in the US. Inflation lifts all cities together.",
+"Factory share changes sign from decade to decade. Factories bring jobs first and homes last.",
+"State capitals show no extra growth once you allow for what they already cost.",
+"Every US window since 1975 includes the 1996-2006 boom, which supplied much of the edge. An older set of 30 cities, all ending before that boom, still shows it.",
+"A single city usually misses its estimate by more than the whole edge: about 1 point a year over 30 years."
+],
+"sources": [
+{
+"title": "US house prices by metro, FHFA",
+"url": "https://www.fhfa.gov/data/hpi/datasets"
+},
+{
+"title": "US metro prices, Freddie Mac",
+"url": "https://www.freddiemac.com/research/indices/house-price-index"
+},
+{
+"title": "US income, population and jobs, BEA",
+"url": "https://apps.bea.gov/regional/downloadzip.cfm"
+},
+{
+"title": "US education by county, USDA ERS",
+"url": "https://www.ers.usda.gov/data-products/county-level-data-sets/"
+},
+{
+"title": "Land supply, Saiz 2010",
+"url": "https://urbaneconomics.mit.edu/research/data"
+},
+{
+"title": "UK House Price Index",
+"url": "https://www.gov.uk/government/collections/uk-house-price-index-reports"
+},
+{
+"title": "Countries since 1870, Jorda-Schularick-Taylor (non-commercial use)",
+"url": "https://www.macrohistory.net/database/"
+},
+{
+"title": "Countries, BIS residential property prices",
+"url": "https://data.bis.org/topics/RPP"
+},
+{
+"title": "Japan land prices, MLIT",
+"url": "https://nlftp.mlit.go.jp/ksj/"
+},
+{
+"title": "Korea, KB house price index",
+"url": "https://kbland.kr/webview.html#/main/statistics"
+},
+{
+"title": "Malaysia, NAPIC house price index",
+"url": "https://napic.jpph.gov.my/"
+},
+{
+"title": "Indian cities, National Housing Bank reports",
+"url": "https://www.nhb.org.in/"
+},
+{
+"title": "Tumbe on Indian urbanisation, IIM Ahmedabad",
+"url": "https://www.iima.ac.in/"
+}
+]
+}

@@ -1,0 +1,17 @@
+import warnings; warnings.filterwarnings('ignore')
+import pandas as pd, numpy as np
+from scipy.stats import spearmanr
+R='/tmp/claude-0/s/368265425706/scratchpad/india/raw/'; e=pd.read_csv(R+'cities_economy.csv').set_index('id'); f=pd.read_pickle('nhb_facts.pkl'); w=pd.read_pickle('../proxylab/nhb_q.pkl')[f.index]
+f=f.join(e[['jobs_white_collar_pct','jobs_blue_collar_pct','jobs_it_pct','jobs_manufacturing_pct','pay_salaried_average_inr_month','household_spend_index_india100','graduates_25plus_pct_2025','deposits_growth_10y_pa_pct','deposits_per_head_2012_inr','city_income_index_earlier','upi_value_per_head_month_inr','new_companies_growth_pa_pct','airport_growth_10y_pa_pct','cars_growth_10y_pa_pct','home_loans_growth_9y_pa_pct','district_product_real_growth_pa_pct','deposits_growth_18y_pa_pct']],on=pd.Series(f['id'] if 'id' in f else range(len(f)),index=f.index).rename('id')) if 'id' in f else f
+if 'jobs_white_collar_pct' not in f:
+    pid=pd.read_csv('../proxylab/nhb_cities.csv').dropna(subset=['place_id']).set_index('nhb_city').place_id.astype(int); 
+    for c in ['jobs_white_collar_pct','jobs_blue_collar_pct','jobs_it_pct','jobs_manufacturing_pct','pay_salaried_average_inr_month','household_spend_index_india100','graduates_25plus_pct_2025','deposits_growth_10y_pa_pct','deposits_per_head_2012_inr','city_income_index_earlier','upi_value_per_head_month_inr','new_companies_growth_pa_pct','airport_growth_10y_pa_pct','cars_growth_10y_pa_pct','home_loans_growth_9y_pa_pct','district_product_real_growth_pa_pct','deposits_growth_18y_pa_pct']: f[c]=pd.to_numeric(e[c],errors='coerce').reindex(pid.reindex(f.index)).to_numpy()
+W={'2013-26':('2013Q3','2026Q1'),'2013-20':('2013Q3','2020Q2'),'2018-26':('2018Q1','2026Q1')}; NCR=['Delhi','Gurugram','Noida','Greater Noida','Ghaziabad','Faridabad','Bhiwadi']
+rows=[]
+for lab,c,kind in [('Graduates 2011','grad_pct_25plus_best_2011','before'),('White-collar jobs 2013 (census of firms)','ec13_whitecollar_business_pct','before'),('Blue-collar jobs 2013','ec13_bluecollar_pct','before'),('Factory jobs 2013','ec13_manufacturing_pct','before'),('Bank deposits per head 2012','deposits_per_head_2012_inr','before'),('Deposit growth 2004-22','deposits_growth_18y_pa_pct','during'),('White-collar workers 2025','jobs_white_collar_pct','after'),('Blue-collar workers 2025','jobs_blue_collar_pct','after'),('IT workers 2025','jobs_it_pct','after'),('Average pay 2025','pay_salaried_average_inr_month','after'),('Household spend 2025','household_spend_index_india100','after'),('Deposit growth 2012-22','deposits_growth_10y_pa_pct','during'),('District output growth (real)','district_product_real_growth_pa_pct','during'),('New company growth 2017-22','new_companies_growth_pa_pct','during'),('Airport growth 10y','airport_growth_10y_pa_pct','during'),('Home-loan growth 2014-23','home_loans_growth_9y_pa_pct','during')]:
+    r=[lab,kind]
+    for n,(a,b) in W.items():
+        y=((w.loc[pd.Period(b,'Q')]/w.loc[pd.Period(a,'Q')])**(4/((pd.Period(b,'Q')-pd.Period(a,'Q')).n))-1)*100; x=pd.to_numeric(f[c],errors='coerce'); m=x.notna()&y.notna(); r.append(round(spearmanr(x[m],y[m])[0],2)); 
+        if n=='2013-26': n0=int(m.sum()); k=m&~pd.Series(f.index.isin(NCR),index=f.index); r2=round(spearmanr(x[k],y[k])[0],2)
+    rows.append(r+[r2,n0])
+print(pd.DataFrame(rows,columns=['fact','known']+list(W)+['2013-26 no Delhi region','n']).to_string(index=False))
