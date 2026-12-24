@@ -57,6 +57,7 @@ for m in sm: m['n']=sum(1 for c in T if c.get(m['k']) is not None)
 # climate definitions
 import csv as _c
 import sys; sys.path.insert(0,'/tmp/claude-0/s/368265425706/scratchpad/atlas'); import buy_fix; buy_fix.apply(dict(cities=C,states=T))      # duty differs inside a state
-json.dump(dict(built='2026-12-23',cityMetrics=cm,stateMetrics=sm,cities=C,states=sorted(T,key=lambda x:x['name'])),open(O+'atlas.json','w'),ensure_ascii=False,separators=(',',':'))
+LOAN=json.load(open('/tmp/claude-0/s/368265425706/scratchpad/model/loan_facts.json'))
+json.dump(dict(loan=LOAN,built='2026-12-23',cityMetrics=cm,stateMetrics=sm,cities=C,states=sorted(T,key=lambda x:x['name'])),open(O+'atlas.json','w'),ensure_ascii=False,separators=(',',':'))
 import sys
 if '-q' not in sys.argv: print('cities',len(C),'states',len(T),os.path.getsize(O+'atlas.json')//1024,'KB'); print({m['k']:m['n'] for m in cm}); print({m['k']:m['n'] for m in sm}); print([c['name'] for c in C if c['group']=='Pick'][:4], sorted({b['group'] for b in base}), 'unmapped states:',{c['state'] for c in C}-{t['name'] for t in T})

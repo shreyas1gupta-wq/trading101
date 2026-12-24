@@ -2,7 +2,7 @@
 import json, os, csv, numpy as np, pandas as pd
 S='/tmp/claude-0/s/368265425706/scratchpad/'; A=json.load(open(S+'atlas/data/atlas.json')); C={c['id']:c for c in A['cities']}; ST={s['name']:s for s in A['states']}
 idx=sorted(C); g5=pd.Series({i:C[i]['g5'] for i in idx},dtype=float); grad=pd.Series({i:C[i]['grad'] for i in idx},dtype=float)
-P=dict(age=0.7,infl=4.0,real_mid=1.0,sd_lo=2.34,sd_hi=3.90,sd_flat=1.3,rent_growth=4.0,lost=.35,tax=.312,cgt=.13,broker=.0118,loan_rate=9.25,years=10,runup=.50,stock=.25,land=.5,value_per10=.20,value_cap=.6)
+P=dict(age=0.7,infl=4.0,real_mid=1.0,sd_lo=2.34,sd_hi=3.90,sd_flat=1.3,rent_growth=4.0,lost=.35,tax=.312,cgt=.13,broker=.0118,loan_rate=8.5,years=10,runup=.50,stock=.25,land=.5,value_per10=.20,value_cap=.6)
 r01=lambda s:(2*s.rank(pct=True)-1-1/s.notna().sum())
 T=pd.DataFrame(index=idx); cy=pd.read_csv(S+'model/cycle_tilt.csv').set_index('id')['tilt'].astype(float).reindex(idx); T['cycle']=cy; pass  # graduates carry no weight at 10 years: the link in India reverses between periods and registered prices do not confirm it
 land=pd.read_csv(S+'forces/land_supply_city_scores.csv').set_index('id')['scarcity_effect_judg'].astype(float).reindex(idx)

@@ -22,10 +22,11 @@ def fix(obj, corrections, a='wrong', b='right'):
 
 def put(name, obj): json.dump(obj, open(O + name, 'w'), ensure_ascii=False, separators=(',', ':'))
 
-LOAN=[("because a 75% loan needs prices to rise more than 5% a year","because with a 75% loan city prices must rise nearly 5% a year just to return your own money"),
- ("Keep the loan to about 40% of the price for a 10-year hold, and nearer 30% if you will pay tax on the gain. A 75% loan needs 5.4% a year before tax and 6.0% after the 12.5% tax on the gain. Only 17 and 12 of 50 cities managed that in the ten years to March 2026.","Keep the loan to about 40% of the price, or have none. With a 75% loan at 9.25%, city prices must rise about 4.7% a year just to return your own money, 6.8% to match inflation, and 8.9% before borrowing beats not borrowing. The middle city managed 4.9% a year in the ten years to March 2026.")]
+LF=json.load(open(S+'model/loan_facts.json')); Q7=LF['0.75']
+LOAN=[("because a 75% loan needs prices to rise more than 5% a year",f"because with a 75% loan city prices must rise more than {int(Q7['own_back'])}% a year just to return your own money"),
+ ("Keep the loan to about 40% of the price for a 10-year hold, and nearer 30% if you will pay tax on the gain. A 75% loan needs 5.4% a year before tax and 6.0% after the 12.5% tax on the gain. Only 17 and 12 of 50 cities managed that in the ten years to March 2026.",f"Keep the loan to about 40% of the price, or have none. With a 75% loan at {LF['rate']}%, city prices must rise about {Q7['own_back']}% a year just to return your own money, {Q7['match_inflation']}% to match inflation, and {Q7['beats_none']}% before borrowing beats not borrowing. The middle city managed 4.9% a year in the ten years to March 2026.")]
 def one_loan_basis(x):
-    """The library and the calculators used different loan rates. State the hurdles once, at today's 9.25%, after rent, costs, tax and ageing."""
+    """The library and the calculators used different loan rates. State the hurdles once, at today's rate, after rent, costs, tax and ageing."""
     t=json.dumps(x,ensure_ascii=False)
     for a,b in LOAN:
         assert t.count(a)==1,('loan text moved',a[:50],t.count(a)); t=t.replace(a,b)
@@ -45,7 +46,7 @@ if isinstance(m, dict) and m.get('routes'):
     seen = set(); src = [s for s in src if re.match('https?://', s.get('url', '')) and not (s['url'] in seen or seen.add(s['url']))]
     lev = [dict(l=('No loan' if not q['loan_pct'] else f"{q['loan_pct']:.0f}% borrowed"), lo=q['irr_low'], mid=q['irr_mid'], hi=q['irr_high'], loss=round(q['chance_loss']), n=q.get('note', '')) for q in m['leverage']]
     put('routes.json', dict(title='Every way to invest, on the same footing', lede=m['headline'], power=m['buying_power'], routes=m['routes'],
-        leverage=dict(title='What a loan does to a flat', note='Same flat, held 10 years, after tax, with home loans at 9.25%. The line runs from the 1-in-10 bad case to the 1-in-10 good case; marks at 0 and at the 5% a bond pays.', rows=lev),
+        leverage=dict(title='What a loan does to a flat', note='Same flat, held 10 years, after tax, with home loans at 8.5%. The line runs from the 1-in-10 bad case to the 1-in-10 good case; marks at 0 and at the 5% a bond pays.', rows=lev),
         sections=[dict(h='Working with a developer or landowner', p=m['partnership_maths']),
                   dict(h='Three sensible mixes', p=[f"{q['name']}: {q['mix']} Middle case {q['irr_mid']}% a year after tax, with {q['o7']} in 100 odds of 7% or more, {q['lo']}% in the bad case and {q['w']}% in the worst 1 in 100." for q in m['portfolio_ideas']]),
                   dict(h='Building it yourself: worked examples', p=m['building_calculator']['worked_examples']),
@@ -91,6 +92,13 @@ if isinstance(m, dict) and m.get('library'):
     sub(W, 'Cities up 35% or more', 'Cities up 35% or more after inflation in five years, so most exposed to rising rates: Gurugram, Greater Noida, Bhubaneswar, Faridabad, Noida and Bengaluru.')
     dropped = [z for z in dropped if '/tmp/' not in z and 'stage table' not in z]
     order = {'strong': 0, 'moderate': 1, 'weak': 2}; lib.sort(key=lambda x: order.get(x['strength'], 3))
+    sys.path.insert(0, S + 'atlas'); import kind_words
+    DEBT = (("Household debt is not a warning. It is 47.8% of GDP, up 3.5 points in five years, against 8 or more in past booms.", "Household debt is an early warning, not a confirmed one. It reached 49.2% of GDP in June 2026, up 8.5 points in five years, against 8 or more in past booms. But June 2021 was a low start: on year-end figures the rise to December 2025 was only 3.5 points."),
+            ("About zero today. India's household debt rose 3.5 points of GDP in 5 years, and booms were 8 or more.", "About zero so far. India's household debt rose 3.5 points of GDP in the five years to December 2025, and booms were 8 or more. June 2026 shows 8.5 points from a low start, so check the December 2026 figure, due about June 2027."))
+    t = json.dumps(m, ensure_ascii=False)
+    for a, b in DEBT: assert t.count(a) == 1, (t.count(a), a[:60]); t = t.replace(a, b)
+    m.clear(); m.update(json.loads(t))
+    if kind_words.words() and not any(x.startswith('For rent, buy small') for x in m['buyers_rules']): m['buyers_rules'].append(kind_words.words())
     put('patterns.json', one_loan_basis(dict(title='Patterns that repeat, and what they mean in India', lede=m['headline'], rules=dict(h="A buyer's rules, each with a number", p=m['buyers_rules']), library=lib, now=m['where_india_is_now'], dropped=dropped)))
     json.dump(miss, open(S + 'atlas/missed_patterns.json', 'w'), ensure_ascii=False, indent=1)
     report.append(f"patterns: {len(lib)}, corrections applied {n}, to do by hand {len(miss)}, downgrades {len(down)}")
@@ -116,7 +124,7 @@ if isinstance(m, dict) and m.get('cities'):
     with open(S + 'value/model/city_values_final.csv', 'w') as f:
         w = csv.writer(f); w.writerow(['id', 'gap_pct', 'tag', 'confidence', 'tilt', 'y', 'yq', 'y_low', 'y_high'])
         for i, c in out.items(): w.writerow([i, '' if c['tag'] == 'cannot say' else c['gap'], c['tag'], c['conf'], '' if c['tilt'] is None else c['tilt'], '' if c['y'] is None else c['y'], c['yq'], *[('' if z is None else z) for z in (c.get('yr') or ['', ''])]])
-        for i, (a, b, d) in value_fix.EXTRA.items(): w.writerow([i, '', 'cannot say', '', '', a, 'C', b, d])
+        for i, (a, b, d, q) in value_fix.EXTRA.items(): w.writerow([i, '', 'cannot say', '', '', a, q, b, d])
     report.append(f"values: {len(out)}, cannot say {sum(c['tag'] == 'cannot say' for c in out.values())}, tag changes {len(tags)}, corrections {n}, by hand {len(miss)}")
 
 print('\n'.join(report) or 'nothing finished yet')

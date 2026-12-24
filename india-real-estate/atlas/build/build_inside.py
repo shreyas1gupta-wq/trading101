@@ -22,7 +22,13 @@ def clean(t):
     t = re.sub(r"(?:Saved copy|Saved as|File|Saved at|Saved to|Working notes|Notes)[^.]*?/tmp/\S+", "", t); t = re.sub(r"\(?/tmp/\S+\)?", "", t)
     for x, y in (("price_low/high", "Prices"), ("price_low and price_high", "the two ends of the price range"), ("price_low", "low price"), ("price_high", "high price"), ("change_1y_pct", "1-year change"), ("change_1y", "1-year change"), ("change_5y_pct", "5-year change"), ("rent_2bhk_low/high", "Rents"), ("rent_2bhk", "2-bedroom rent"), ("yield_pct", "yield"), ("metro_km", "metro distance"), ("hub_km", "distance to jobs"), ("price_when", "date"), ("null", "blank")): t = t.replace(x, y)
     return re.sub(r"\s{2,}", " ", t).strip()
-fixed = missed = 0
+fixed = missed = 0; MISS = []
+def apart(t):
+    """'6700 (25th percentile …)' -> ('6700', '25th percentile …'); a value that is only a number or null, with the reason in brackets."""
+    t = str(t).strip(); m = re.match(r'^(null|none|blank|-?[\d,]+(?:\.\d+)?)\s*(?:\((.*)\)\s*\.?)?$', t, re.I | re.S)
+    if m: return m.group(1), (m.group(2) or '').strip()
+    m = re.match(r'^(worth a look|fair, for living in|wait|avoid|early, high risk)\s*(?:\((.*)\)\s*\.?)?$', t, re.I | re.S)
+    return (m.group(1).lower(), (m.group(2) or '').strip()) if m else (t, '')
 for res in (R, R2):
     for k, x in res.items():
         if not (isinstance(x, dict) and x.get('corrections') and 'fact' in k): continue
@@ -33,11 +39,23 @@ for res in (R, R2):
                     f = c['field']
                     if f in l:
                         v = c['right']
-                        if isinstance(l[f], (int, float)) or l[f] is None:
-                            m = re.search(r'-?\d+(?:,\d+)*(?:\.\d+)?', str(v)); v = float(m.group().replace(',', '')) if m else None
+                        if f in ('price_low', 'price_high', 'rent_2bhk_low', 'rent_2bhk_high', 'yield_pct', 'metro_km', 'hub_km', 'change_1y_pct', 'change_5y_pct', 'second_price', 'lat', 'lon'):
+                            v, why = apart(v)
+                            if re.fullmatch(r'null|none|blank', v, re.I): v = None
+                            else: m = re.search(r'-?\d+(?:,\d+)*(?:\.\d+)?', v); v = float(m.group().replace(',', '')) if m else None
+                        elif f == 'call':
+                            v, why = apart(v)
+                            if why: why = why[0].upper() + why[1:]; l['_why'] = l.get('_why', '') + 'The checker lowered this from worth a look: ' + why.rstrip('.') + '. ' if l[f] == 'worth a look' else why.rstrip('.') + '. '
                         l[f] = v; hit = True
             fixed += hit; missed += not hit
+            if not hit: MISS.append(c)
+for d in C.values():
+    for l in d['localities']:
+        if l.get('_why'): l['why'] = l.pop('_why') + l['why']
+json.dump(MISS, open(S + 'atlas/missed_inside.json', 'w'), ensure_ascii=False, indent=1)
 sys.path.insert(0, S + 'atlas'); import area_fixes; print('area text that did not match', area_fixes.apply(C))
+import area_fixes2
+if R2: b2, l2 = area_fixes2.apply(C); print('second set: text that did not match', b2, '| committee words left', len(l2)); [print('   ', x) for x in l2[:30]]
 gap = {}
 for res in (R, R2):
     for k, x in res.items():
@@ -121,5 +139,7 @@ if A and SK:
         g['big'] = int(abs(g['g']) >= thr and k[0] != 6)
         if k[0] == 6: g['r'] = 'unclear'; g['w'] = ('One research firm\'s Mumbai levels are not comparable between areas, so read no bargain or excess into this gap. ' + g['w']).strip()
         elif not g['big'] and g['r'] in ('dear', 'value'): g['r'] = 'unclear'
-json.dump(dict(cities=out, analysis=A), open(S + 'atlas/data/localities.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+sys.path.insert(0, S + 'inside'); import pattern2; NM = {int(r['id']): r['name'] for f in ('india/cities75.csv', 'india/next25.csv') for r in csv.DictReader(open(S + f))}
+two = pattern2.facts({str(i): c for i, c in out.items()}, NM) if R2 else None
+json.dump(dict(cities=out, analysis=A, two=two), open(S + 'atlas/data/localities.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(out), 'cities,', n, 'localities, corrections', fixed, 'missed', missed, '| analysis', bool(A), '|', os.path.getsize(S + 'atlas/data/localities.json') // 1024, 'KB')

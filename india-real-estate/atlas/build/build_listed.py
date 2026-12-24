@@ -38,6 +38,8 @@ RE=[]
 for x in Q['reits']: o,g=split(x); RE.append({**{k:x[k] for k in('name','bear','base','bull','chance_7','chance_loss','main_risk')},'one_line':o,'as':g})
 def day(t): return '18 December 2026 close, from a secondary site' if 'sectoralpha' in t else '23 December 2026, delayed quote' if '23 Dec' in t else t
 for f in facts: f['price_date']=day(f['price_date'])
-json.dump(dict(title=Q['title'],lede=Q['lede'],reits=RE,facts=facts,small=R.get('small_reits',[]),trusts=R.get('trusts',[]),history=hist,sections=sec,developers=D['developers'],watch=Q.get('watch',[])),open(S+'atlas/data/listed.json','w'),ensure_ascii=False,separators=(',',':'))
+OUT=dict(title=Q['title'],lede=Q['lede'],reits=RE,facts=facts,small=R.get('small_reits',[]),trusts=R.get('trusts',[]),history=hist,sections=sec,developers=D['developers'],watch=Q.get('watch',[]))
+import sys as _s; _s.path.insert(0,S+'atlas'); import listed_fix; OUT,odd=listed_fix.apply(OUT); print('REIT text that did not match',odd)
+json.dump(OUT,open(S+'atlas/data/listed.json','w'),ensure_ascii=False,separators=(',',':'))
 json.dump(miss,open(S+'atlas/missed_listed.json','w'),ensure_ascii=False,indent=1)
 print('cases split',sum(x['as'] is not None for x in RE)); print(len(facts),'REITs',len(R.get('small_reits',[])),'small',len(R.get('trusts',[])),'trusts',len(D['developers']),'developers | corrections in',hit,'by hand',len(miss),'| unmatched facts',[x['name'] for x in facts if x['yield_now'] is None])
