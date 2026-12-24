@@ -73,6 +73,7 @@ for k, l in AN.items():
     if k in gap: gap[k]['g'] = round(l['gap_pct'])
     else: gap[k] = dict(g=round(l['gap_pct']), r='fair' if abs(l['gap_pct']) < 20 else 'unclear', w='')
     gap[k]['rg'] = None if l.get('rent_gap_pct') is None else round(l['rent_gap_pct']); gap[k]['kc'] = round(l['km_centre'], 1); gap[k]['kh'] = round(l['km_nearest_hub'], 1); gap[k]['pm'] = round(l['price_mid_psf'])
+sys.path.insert(0, S + 'value/matched'); import by_area; BA = by_area.load(); counted = 0
 out = {}; n = 0
 for i, d in C.items():
     la, lo = float(P[i]['lat']), float(P[i]['lon']); L = []
@@ -81,8 +82,8 @@ for i, d in C.items():
         if r > 70: print('far away', d['city'], l['name'], round(r)); continue
         lo_p, hi_p = num(l['price_low']), num(l['price_high']); mid = (lo_p + hi_p) / 2 if lo_p and hi_p else (lo_p or hi_p)
         r1, r2 = num(l['rent_2bhk_low']), num(l['rent_2bhk_high'])
-        g = gap.get((i, l['name'].lower()))
-        L.append(dict(n=l['name'], z=l['zone'], s=l['stage'], p=[lo_p, hi_p], m=round(mid) if mid else None, w=clean(l['price_when']), c1=num(l['change_1y_pct']), c5=num(l['change_5y_pct']), r=[r1, r2], y=num(l['yield_pct']), mt=l['metro'], mk=num(l['metro_km']), mw=clean(l['metro_when']), hub=l['job_hub'], hk=num(l['hub_km']), up=clean(l['coming']), hz=clean(l['hazard']), call=l['call'], why=clean(l['why']), u=l['source_url'], k=round(r, 1), x=round(50 + x * 2, 1), y0=round(50 - y * 2, 1), g=g))
+        g = gap.get((i, l['name'].lower())); ct = by_area.find(BA, i, l['name']); counted += bool(ct)
+        L.append(dict(n=l['name'], z=l['zone'], s=l['stage'], p=[lo_p, hi_p], m=round(mid) if mid else None, w=clean(l['price_when']), c1=num(l['change_1y_pct']), c5=num(l['change_5y_pct']), r=[r1, r2], y=round(ct['y'], 1) if ct else num(l['yield_pct']), yn=ct['n'] if ct else None, mt=l['metro'], mk=num(l['metro_km']), mw=clean(l['metro_when']), hub=l['job_hub'], hk=num(l['hub_km']), up=clean(l['coming']), hz=clean(l['hazard']), call=l['call'], why=clean(l['why']), u=l['source_url'], k=round(r, 1), x=round(50 + x * 2, 1), y0=round(50 - y * 2, 1), g=g))
     n += len(L); out[i] = dict(basis=clean(d['price_basis']), L=L, how=clean(d['how_the_city_works']), value=clean(d['best_value']), traps=clean(d['traps']), next=clean(d['next_five_years']), sources=d['sources'])
 # second wave: the same distance model (its shared slopes), worked out here because the analyst only saw the first ten cities
 for i, c in out.items():
@@ -142,4 +143,4 @@ if A and SK:
 sys.path.insert(0, S + 'inside'); import pattern2; NM = {int(r['id']): r['name'] for f in ('india/cities75.csv', 'india/next25.csv') for r in csv.DictReader(open(S + f))}
 two = pattern2.facts({str(i): c for i, c in out.items()}, NM) if R2 else None
 json.dump(dict(cities=out, analysis=A, two=two), open(S + 'atlas/data/localities.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(out), 'cities,', n, 'localities, corrections', fixed, 'missed', missed, '| analysis', bool(A), '|', os.path.getsize(S + 'atlas/data/localities.json') // 1024, 'KB')
+print('areas with a counted rent', counted, '|', len(out), 'cities,', n, 'localities, corrections', fixed, 'missed', missed, '| analysis', bool(A), '|', os.path.getsize(S + 'atlas/data/localities.json') // 1024, 'KB')

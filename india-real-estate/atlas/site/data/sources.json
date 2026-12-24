@@ -30,7 +30,9 @@
 "Flat prices from different firms use different areas and kinds of price. Use the 2023 carpet-price column to rank places and the newest price only to describe one place.",
 "Satellite built-up figures after 2018 are extrapolated by the publisher.",
 "White- and blue-collar shares for single places come from small samples. The gap between two places is often within the error.",
-"We counted rents against prices in 32 of 100 places, and thinly in 17 more. In the other 51 we use the typical counted smaller city, 3.4% of the price a year. All of them are asking rents set against asking prices, not signed leases."
+"We counted rents against prices in 26 of 100 places, and thinly in 14 more. In the other 60 we use the typical counted smaller city, 3.6% of the price a year. All of them are asking rents set against asking prices, not signed leases.",
+"We tax the gain on a sale at 13%. A large gain in one year can bring a surcharge that makes it nearer 16%, which takes about 0.09 points a year off a ten-year return. If the gain goes into another home or into the notified bonds in time, the tax is nil and the return is about 0.36 points higher.",
+"Our costs take 35% of the rent. Letting it yourself with a tenant who pays the society charges may cost 25%, and a paid manager 45% or more. Each 10 points moves the return by about 0.35 points a year."
 ]
 }
 ],
@@ -38,6 +40,11 @@
 {
 "h": "Main sources",
 "items": [
+{
+"t": "Overture Maps, December 2026 release",
+"url": "https://overturemaps.org/",
+"d": "Roads, metro and rail lines, stations, parks, shops and offices, open and under construction. Built on OpenStreetMap, copyright OpenStreetMap contributors, Open Database License"
+},
 {
 "t": "National Housing Bank, reports with the RESIDEX city index",
 "url": "https://www.nhb.org.in/",

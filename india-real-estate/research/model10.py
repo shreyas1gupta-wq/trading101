@@ -35,9 +35,10 @@ def run(i,loan=0.,real=None):
         F[:,t]=after[t-1]-pay
     F[:,N]+=sale-P['cgt']*np.maximum(0,sale-cost)-bal; x=irr(F); inn=cost-loan+(sum(max(0,-(after[t]-emi*12)) for t in range(N)) if loan else 0); back=F[:,1:].clip(0).sum(1); q=np.percentile(x,[25,75]); 
     return dict(bear=x[x<=q[0]].mean(),base=np.median(x),bull=x[x>=q[1]].mean(),p10=np.percentile(x,10),p90=np.percentile(x,90),loss=(x<0).mean()*100,infl=(x<P['infl']).mean()*100,bond=(x>5).mean()*100,seven=(x>=7).mean()*100,ten=(x>=10).mean()*100)
+RG=json.load(open(S+'value/inputs/rents_final.json')) if os.path.exists(S+'value/inputs/rents_final.json') else {}
 out=[]
 for i in idx:
-    u=run(i); l=run(i,.5); out.append(dict(id=i,name=C[i]['name'],tilt=round(float(tilt[i]),2),y=round(float(y_used[i]),1),y_known=bool(measured[i]),parts={k:(None if pd.isna(T.loc[i,k]) else round(float(T.loc[i,k]),2)) for k in T.columns},**{k:round(float(v),1) for k,v in u.items()},loan={k:round(float(v),1) for k,v in l.items()}))
+    u=run(i); l=run(i,.5); out.append(dict(id=i,name=C[i]['name'],tilt=round(float(tilt[i]),2),y=round(float(y_used[i]),1),y_known=bool(measured[i]),yg=(RG.get(str(i)) or [0]*5)[3] or 'assumed',parts={k:(None if pd.isna(T.loc[i,k]) else round(float(T.loc[i,k]),2)) for k in T.columns},**{k:round(float(v),1) for k,v in u.items()},loan={k:round(float(v),1) for k,v in l.items()}))
 # how sure is the order? shake every input by its own error and count how often each place lands in the best 25
 base=pd.Series({o['id']:o['base'] for o in out},dtype=float); _y,_t=y_used.copy(),tilt.copy(); q=10; b0=run(q)['base']; y_used[q]=_y[q]+.5; dy=(run(q)['base']-b0)/.5; y_used[q]=_y[q]; tilt[q]=_t[q]+.5; dt=(run(q)['base']-b0)/.5; tilt[q]=_t[q]
 _v2=pd.read_csv(f).set_index('id') if os.path.exists(f) else pd.DataFrame()

@@ -93,6 +93,7 @@ if isinstance(m, dict) and m.get('library'):
     dropped = [z for z in dropped if '/tmp/' not in z and 'stage table' not in z]
     order = {'strong': 0, 'moderate': 1, 'weak': 2}; lib.sort(key=lambda x: order.get(x['strength'], 3))
     sys.path.insert(0, S + 'atlas'); import kind_words
+    if kind_words.rule() and not any(x.startswith('See at least three alike flats') for x in m['buyers_rules']): m['buyers_rules'].insert(0, kind_words.rule())
     DEBT = (("Household debt is not a warning. It is 47.8% of GDP, up 3.5 points in five years, against 8 or more in past booms.", "Household debt is an early warning, not a confirmed one. It reached 49.2% of GDP in June 2026, up 8.5 points in five years, against 8 or more in past booms. But June 2021 was a low start: on year-end figures the rise to December 2025 was only 3.5 points."),
             ("About zero today. India's household debt rose 3.5 points of GDP in 5 years, and booms were 8 or more.", "About zero so far. India's household debt rose 3.5 points of GDP in the five years to December 2025, and booms were 8 or more. June 2026 shows 8.5 points from a low start, so check the December 2026 figure, due about June 2027."))
     t = json.dumps(m, ensure_ascii=False)
