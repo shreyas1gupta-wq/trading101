@@ -18,6 +18,7 @@ INK, HEAD, YEL, PALE = '0B1C26', PatternFill('solid', fgColor='0B1C26'), Pattern
 BLUE, BLACK, GREEN = '0000FF', '000000', '008000'; line = Border(bottom=Side(style='thin', color='CDDEE6'))
 INR = '[>=10000000]##\\,##\\,##\\,##0;[>=100000]##\\,##\\,##0;##,##0'; FLOW = '#,##0;(#,##0);-'; PCT = '0.0%'; X1 = '0.0;-0.0;0.0'
 wb = Workbook(); wb.remove(wb.active)
+def IR(r, g=0.05, b=-0.3): return f'IFERROR(IF(IRR({r},{g})>-0.95,IRR({r},{g}),IRR({r},{b})),IFERROR(IRR({r},{b}),-0.99))'   # two starting points: near a wipe-out one can jump to a false root
 def rs(t): return re.sub(r'\bRs\.?\s?', '₹', t) if isinstance(t, str) else t
 def sheet(name, widths):
     w = wb.create_sheet(name); w.sheet_view.showGridLines = False
@@ -59,7 +60,7 @@ for i, (a, b) in enumerate(rows, 4):
 
 # deal check
 d = sheet('Deal check', [38, 18, 42, 3, 46, 16, 16, 16, 16, 16]); title(d, 'Test a deal', 'Change the yellow cells. Everything else is worked out.')
-head(d, 3, ['Your deal', '', 'Note']); IN = [('Place', 'Bengaluru', None, 'Pick from the list'), ('Price, ₹ lakh', 100, '#,##0', ''), ('Rent, ₹ a month', 33000, '#,##0', 'What it would let for today'), ('Cheaper than the going rate by', 0, PCT, 'Minus if you are paying over the odds'), ('Years held', 10, '0', 'Whole years, 1 to 30'), ('Duty and fees on buying', .076, PCT, 'STATE'), ('Under construction?', 'No', None, 'Yes adds 5% GST'), ('Loan, share of price', 0, '0%', ''), ('Loan rate', .0925, '0.00%', 'Home-loan rate, December 2026'), ('Loan years', 20, '0', ''), ('Income tax rate', .312, PCT, 'Top slab with cess, no surcharge'), ('Return you want', .07, PCT, 'A year, after tax'), ('Inflation', .04, PCT, 'Average of the last three years'), ('Rent growth', .04, PCT, 'A year'), ('Rent lost to upkeep and empty months', .35, '0%', 'Includes property tax'), ('Brokerage each way', .0118, '0.00%', '1% plus GST'), ('Tax on the gain', .13, PCT, '12.5% plus cess')]
+head(d, 3, ['Your deal', '', 'Note']); IN = [('Place', 'Bengaluru', None, 'Pick from the list'), ('Price, ₹ lakh', 100, '#,##0', ''), ('Rent, ₹ a month', 33000, '#,##0', 'What it would let for today'), ('Cheaper than the going rate by', 0, PCT, 'Minus if you are paying over the odds'), ('Years held', 10, '0', 'Whole years, 1 to 30'), ('Duty and fees on buying', .076, PCT, 'STATE'), ('Under construction?', 'No', None, 'Yes adds 5% GST'), ('Loan, share of price', 0, '0%', ''), ('Loan rate', .0925, '0.00%', 'Home-loan rate, December 2026'), ('Loan years', 20, '0', ''), ('Income tax rate', .312, PCT, 'Top slab with cess, no surcharge'), ('Return you want', .07, PCT, 'A year, after tax'), ('Inflation', .04, PCT, 'Average of the last three years'), ('Rent growth', .04, PCT, 'A year'), ('Rent lost to upkeep and empty months', .35, '0%', 'Includes property tax'), ('Brokerage each way', .0118, '0.00%', '1% plus GST'), ('Tax on the gain', .13, PCT, '12.5% plus cess'), ('Ageing: behind the city, a year', .007, PCT, 'Our estimate. Use 0 for land')]
 K = {}
 for i, (a, v, nf, note) in enumerate(IN, 4):
     d.cell(i, 1, a).font = f(); c = d.cell(i, 2, v); c.font = f(color=BLUE, bold=True); c.fill = YEL; c.alignment = Alignment(horizontal='right');
@@ -67,7 +68,7 @@ for i, (a, v, nf, note) in enumerate(IN, 4):
     n = d.cell(i, 3, note); n.font = f(color='555555'); n.alignment = Alignment(indent=1, vertical='center'); d.cell(i, 1).alignment = Alignment(vertical='center'); K[a] = f"'Deal check'!$B${i}";
     if note == 'STATE': n.value = f'="Usual in this state: "&IFERROR(TEXT(INDEX(States!$B$5:$B$60,MATCH(INDEX(Places!$B$5:$B${4+N},MATCH($B$4,Places!$A$5:$A${4+N},0)),States!$A$5:$A$60,0))/100,"0.0%"),"not found")'; n.font = f(color=GREEN)
 dv = DataValidation(type='list', formula1=f'=Places!$A$5:$A${4+N}', allow_blank=False); d.add_data_validation(dv); dv.add('B4'); dv = DataValidation(type='list', formula1='"Yes,No"'); d.add_data_validation(dv); dv.add('B10')
-pr, rent, disc, yrs, buy, uc, ln, lr, ly, tax, hur, infl, rg, lost, brk, cg = (K[x[0]] for x in IN[1:]); place = K['Place']
+pr, rent, disc, yrs, buy, uc, ln, lr, ly, tax, hur, infl, rg, lost, brk, cg, age = (K[x[0]] for x in IN[1:]); place = K['Place']
 # growth sheet: place, then lo/mid/hi at each horizon
 H = [1, 3, 5, 10, 30]; g = sheet('Growth', [30] + [10] * 15); title(g, 'Price growth after inflation, a year', 'Middle and the range that should hold about 8 times in 10. The deal calculator reads this sheet and slides between horizons.')
 head(g, 4, ['Place'] + [f'{h} y {k}' for h in H for k in ('low', 'middle', 'high')]); g.freeze_panes = 'B5'
@@ -90,7 +91,7 @@ for t in range(31):
     q[f'E{r}'] = 0 if not t else f'=IF(AND({on},A{r}<={ly}),12*$D$5,0)'; q[f'F{r}'] = 0 if not t else f'=IF({on},E{r}-(D{r-1}-D{r}),0)'
     q[f'G{r}'] = f'=MAX(0,B{r}*0.95*0.7-$H$5*F{r})*{tax}'; q[f'H{r}'] = '=-(F5-H5)' if not t else f'=C{r}-G{r}-$H$5*E{r}'
     for a_, k in (('I', 8), ('J', 9), ('K', 10)):
-        b_ = chr(ord(a_) + 3); real = f"'Deal check'!$F${k}"; gross = f'$J$5*((1+{real})*(1+{infl}))^{yrs}*(1-{brk})'
+        b_ = chr(ord(a_) + 3); real = f"'Deal check'!$F${k}"; gross = f'$J$5*((1+{real}-{age})*(1+{infl}))^{yrs}*(1-{brk})'
         q[f'{a_}{r}'] = f'=IF(A{r}={yrs},{gross}-{cg}*MAX(0,{gross}-$F$5)-$H$5*D{r},0)'; q[f'{b_}{r}'] = f'=H{r}+{a_}{r}'
     for c_ in range(1, 15): q.cell(r, c_).font = f(); q.cell(r, c_).number_format = '0' if c_ == 1 else ('0.0000' if c_ in (4, 5, 6) else FLOW)
 q.freeze_panes = 'B8'
@@ -98,11 +99,11 @@ gl = lambda k: f'INDEX(Growth!$B$5:$P${4+N},\'Deal flows\'!$J$4,3*(\'Deal flows\
 head(d, 3, ['Answer', 'Result'], 5)
 ans = [("Cash needed on day one, ₹", "='Deal flows'!F5-'Deal flows'!H5", INR), ('Rent yield before costs', f'={rent}*12/({pr}*100000)', PCT)]
 for i, (a, v, nf) in enumerate(ans, 4): d.cell(i, 5, a).font = f(); c = d.cell(i, 6, v); c.number_format = nf; c.font = f(bold=True)
-head(d, 7, ['Case', 'Price growth after inflation', 'Price growth in money', 'Return a year after tax'], 5); d.row_dimensions[7].height = 30
+head(d, 7, ['Case', 'City prices after inflation', 'City prices in money', 'Return a year after tax'], 5); d.row_dimensions[7].height = 30
 for i, (a, k, col) in enumerate((('Bad (1 in 10 worse)', 1, 'L'), ('Middle', 2, 'M'), ('Good (1 in 10 better)', 3, 'N')), 8):
-    d.cell(i, 5, a).font = f(bold=(k == 2)); c = d.cell(i, 6, '=' + gl(k)); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(color=GREEN); c = d.cell(i, 7, f'=(1+F{i})*(1+{infl})-1'); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(); c = d.cell(i, 8, f"=IFERROR(IRR('Deal flows'!{col}8:{col}38,0.05),-0.99)"); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(bold=True); c.fill = PALE
+    d.cell(i, 5, a).font = f(bold=(k == 2)); c = d.cell(i, 6, '=' + gl(k)); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(color=GREEN); c = d.cell(i, 7, f'=(1+F{i})*(1+{infl})-1'); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(); c = d.cell(i, 8, '=' + IR(f"'Deal flows'!{col}8:{col}38")); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(bold=True); c.fill = PALE
 d['E12'] = 'Sale proceeds needed for your return, ₹'; d['F12'] = f"=-NPV({hur},'Deal flows'!H9:H38)*(1+{hur})^{yrs}-'Deal flows'!H8*(1+{hur})^{yrs}+'Deal flows'!H5*INDEX('Deal flows'!D8:D38,{yrs}+1)"
-d['E13'] = 'Price growth a year needed, in money'; d['F13'] = f"=((IF(F12<='Deal flows'!F5,F12,(F12-{cg}*'Deal flows'!F5)/(1-{cg}))/(1-{brk}))/'Deal flows'!J5)^(1/{yrs})-1"
+d['E13'] = 'City price growth a year needed, in money'; d['F13'] = f"=((1+((IF(F12<='Deal flows'!F5,F12,(F12-{cg}*'Deal flows'!F5)/(1-{cg}))/(1-{brk}))/'Deal flows'!J5)^(1/{yrs})-1)/(1+{infl})+{age})*(1+{infl})-1"
 d['E14'] = 'Same, after inflation'; d['F14'] = f'=(1+F13)/(1+{infl})-1'
 d['E15'] = 'Your odds of that return, in 100'; d['F15'] = '=ROUND(100*(1-NORMSDIST((F14-F9)/(IF(F14>F9,F10-F9,F9-F8)/1.2816))),0)'
 d['E16'] = 'Against a government bond (about 5% after tax)'; d['F16'] = '=H9-0.05'
@@ -113,19 +114,19 @@ G = [0, .03, .05, .07, .10]; Ls = [0, .25, .5, .75]; k = sheet('Loan grid', [8] 
 k['A4'] = 'Loan'; k['A5'] = 'Growth'; k['A6'] = 'Year'
 for j in range(20):
     c = L(2 + j); l, gr = Ls[j // 5], G[j % 5]; k[f'{c}4'] = f"='Deal check'!$E${21 + j // 5}"; k[f'{c}5'] = f"='Deal check'!${L(6 + j % 5)}$20"; k[f'{c}4'].number_format = '0%'; k[f'{c}5'].number_format = '0%'
-    lo = f"({pr}*100000*{c}$4)"; sale = f"'Deal flows'!$J$5*(1+{c}$5)^{yrs}*(1-{brk})"
+    lo = f"({pr}*100000*{c}$4)"; sale = f"'Deal flows'!$J$5*(((1+{c}$5)/(1+{infl})-{age})*(1+{infl}))^{yrs}*(1-{brk})"
     for t in range(31):
         r = 7 + t; y = 8 + t; x = f"-('Deal flows'!$F$5-{lo})" if not t else f"'Deal flows'!C{y}-MAX(0,'Deal flows'!B{y}*0.95*0.7-{lo}*'Deal flows'!F{y})*{tax}-{lo}*'Deal flows'!E{y}+IF($A{r}={yrs},{sale}-{cg}*MAX(0,{sale}-'Deal flows'!$F$5)-{lo}*'Deal flows'!D{y},0)"
         k[f'{c}{r}'] = '=' + x; k[f'{c}{r}'].number_format = FLOW; k[f'{c}{r}'].font = f()
 for t in range(31): k.cell(7 + t, 1, t).font = f()
-d['E18'] = 'Should you borrow? Return a year after tax'; d['E18'].font = f(bold=True, size=12); head(d, 19, ['Loan, share of price', 'Price growth a year, in money', '', '', '', ''], 5)
+d['E18'] = 'Should you borrow? Return a year after tax'; d['E18'].font = f(bold=True, size=12); head(d, 19, ['Loan, share of price', 'City price growth a year, in money', '', '', '', ''], 5)
 d.merge_cells('F19:J19')
 for j, v in enumerate(G): c = d.cell(20, 6 + j, v); c.number_format = '0%'; c.font = f(color=BLUE, bold=True); c.alignment = Alignment(horizontal='center')
 for i, l in enumerate(Ls):
     c = d.cell(21 + i, 5, l); c.number_format = '0%'; c.font = f(color=BLUE, bold=True); c.alignment = Alignment(horizontal='left')
-    for j in range(5): z = L(2 + i * 5 + j); c = d.cell(21 + i, 6 + j, f"=IFERROR(IRR('Loan grid'!{z}7:{z}37,0.05),-0.99)"); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(); c.alignment = Alignment(horizontal='center')
+    for j in range(5): z = L(2 + i * 5 + j); c = d.cell(21 + i, 6 + j, '=' + IR(f"'Loan grid'!{z}7:{z}37")); c.number_format = '0.0%;-0.0%;0.0%'; c.font = f(); c.alignment = Alignment(horizontal='center')
 d.conditional_formatting.add('F21:J24', ColorScaleRule(start_type='num', start_value=-.05, start_color='F4B8AE', mid_type='num', mid_value=.045, mid_color='FFFFFF', end_type='num', end_value=.11, end_color='9CC7E3'))
-d['E26'] = 'Assumes rent taxed after the 30% allowance and loan interest, with any leftover loss dropped, as under the new tax regime. No surcharge. An old building losing value is not counted.'; d['E26'].font = f(color='555555', size=9); d.freeze_panes = 'A4'
+d['E26'] = 'Assumes rent taxed after the 30% allowance and loan interest, with any leftover loss dropped, as under the new tax regime. No surcharge. A flat falls behind its city by the ageing rate, which is our estimate.'; d['E26'].font = f(color='555555', size=9); d.freeze_panes = 'A4'
 
 # building calculators
 def inputs(w, items, row=4):
@@ -159,7 +160,7 @@ for m in range(121):
     for c_ in range(8, 21): w.cell(r, c_).font = f(size=9); w.cell(r, c_).number_format = '0' if c_ == 8 else FLOW
 w.column_dimensions['U'].width = 14; head(w, 3, ['Running total'], 21)
 for m in range(121): r = 4 + m; w[f'U{r}'] = f'=T{r}' if not m else f'=U{r-1}+T{r}'; w[f'U{r}'].font = f(size=9); w[f'U{r}'].number_format = FLOW
-results(w, [('Return a year after tax', '=IFERROR((1+IRR(T4:T124,0.005))^12-1,-0.99)', '0.0%;-0.0%;0.0%', True), ('Your own money at the peak, ₹', '=-MIN(U4:U124)', INR, True), ('First rent as a share of cost', f'={k_["rent"]}*12/SUM(B34:B37)', PCT, False), ('Floor area as a multiple of the plot', f'={k_["built"]}/{k_["plot"]}', '0.0', False), ('Against a government bond (about 5%)', '=F4-0.05', '+0.0%;-0.0%;0.0%', False)]); w.freeze_panes = 'A4'
+results(w, [('Return a year after tax', '=(1+' + IR('T4:T124', 0.005, -0.02) + ')^12-1', '0.0%;-0.0%;0.0%', True), ('Your own money at the peak, ₹', '=-MIN(U4:U124)', INR, True), ('First rent as a share of cost', f'={k_["rent"]}*12/SUM(B34:B37)', PCT, False), ('Floor area as a multiple of the plot', f'={k_["built"]}/{k_["plot"]}', '0.0', False), ('Against a government bond (about 5%)', '=F4-0.05', '+0.0%;-0.0%;0.0%', False)]); w.freeze_panes = 'A4'
 SL = dict(plot=3600, land=4444.444444, duty=.075, built=11500, cost=2300, over=.10, soft=.08, fixed=1200000, appr=2, build=18, delay=3, ltc=.5, rate=.12)
 w = sheet('Build to sell', [42, 14, 44, 3, 44, 16, 3] + [6] + [13] * 10); title(w, 'Buy a plot, build, sell the floors', 'Change the yellow cells. Up to 12 units and 150 months.'); head(w, 3, ['Your project', '', 'Note'])
 k_ = inputs(w, COMMON(SL) + [('area', 'Area you can sell, sq ft', 9200, '#,##0', ''), ('price', 'Sale price, ₹ per sq ft', 5500, '#,##0', 'Use three recent registered sales nearby'), ('units', 'Number of floors or flats, up to 12', 4, '0', ''), ('months', 'Months to sell them all', 12, '0', 'After the completion certificate, so no GST'), ('tax', 'Tax on profit', .3432, PCT, 'Business income with surcharge'), ('brk', 'Brokerage on sale', .0118, '0.00%', '')])
@@ -176,7 +177,7 @@ for m in range(151):
     w[f'N{r}'] = 0 if not m else f'=IF(H{r}<=$B$31,-{prev}*{k_["rate"]}/12,0)'; w[f'O{r}'] = f'=COUNTIF($B$38:$B$49,H{r})*$B$32/{k_["units"]}*(1-{k_["brk"]})'; w[f'P{r}'] = 0 if not m else f'=-MIN({prev},O{r})'; w[f'M{r}'] = 0 if not m else f'={prev}+L{r}+P{r}'
     w[f'Q{r}'] = f'=IF(H{r}=$B$31,-$B$35-M{r},0)'; w[f'R{r}'] = f'=IF(H{r}<=$B$31,I{r}+J{r}+K{r}+L{r}+N{r}+O{r}+P{r}+Q{r},0)'; w[f'S{r}'] = f'=R{r}' if not m else f'=S{r-1}+R{r}'
     for c_ in range(8, 20): w.cell(r, c_).font = f(size=9); w.cell(r, c_).number_format = '0' if c_ == 8 else FLOW
-results(w, [('Return a year after tax', '=IFERROR((1+IRR(R4:R154,0.005))^12-1,-0.99)', '0.0%;-0.0%;0.0%', True), ('Your own money at the peak, ₹', '=-MIN(S4:S154)', INR, True), ('Profit after tax, ₹', '=B34-B35', FLOW, True), ('Break-even sale price, ₹ per sq ft', f'=(B26+B27+B28+B29+B33)/({k_["area"]}*(1-{k_["brk"]}))', '#,##0', False), ('Do not buy unless sales support, ₹ per sq ft', '=F7*1.2', '#,##0', False), ('Months from start to last sale', '=B31', '0', False), ('Floor area as a multiple of the plot', f'={k_["built"]}/{k_["plot"]}', '0.0', False)]); w.freeze_panes = 'A4'
+results(w, [('Return a year after tax', '=(1+' + IR('R4:R154', 0.005, -0.02) + ')^12-1', '0.0%;-0.0%;0.0%', True), ('Your own money at the peak, ₹', '=-MIN(S4:S154)', INR, True), ('Profit after tax, ₹', '=B34-B35', FLOW, True), ('Break-even sale price, ₹ per sq ft', f'=(B26+B27+B28+B29+B33)/({k_["area"]}*(1-{k_["brk"]}))', '#,##0', False), ('Do not buy unless sales support, ₹ per sq ft', '=F7*1.2', '#,##0', False), ('Months from start to last sale', '=B31', '0', False), ('Floor area as a multiple of the plot', f'={k_["built"]}/{k_["plot"]}', '0.0', False)]); w.freeze_panes = 'A4'
 
 # data sheets
 val = (V or {}).get('cities', {}); stg = CY['cities']; em = [m for m in A['cityMetrics']]

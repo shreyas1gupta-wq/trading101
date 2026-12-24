@@ -12,6 +12,7 @@ def fix(obj, corrections, a='wrong', b='right'):
     """Replace exact wrong words with the corrected ones; return the object and the ones that did not match."""
     text = json.dumps(obj, ensure_ascii=False); done, missed = 0, []
     for c in corrections or []:
+        if not isinstance(c, dict): missed.append(c); continue
         x, y = c.get(a), c.get(b)
         if not isinstance(x, str) or not isinstance(y, str) or len(x) < 4: missed.append(c); continue
         x1, y1 = json.dumps(x, ensure_ascii=False)[1:-1], json.dumps(y, ensure_ascii=False)[1:-1]
@@ -96,18 +97,19 @@ if isinstance(m, dict) and m.get('final_list'):
         groups=[dict(title=t, note=n, rows=g[k]) for k, t, n in T if g.get(k)], notes=[f"{m['tests_counted']:.0f} tests were run. {m['expected_by_luck']}", 'Graduates: ' + m['graduates_verdict'], 'Adding the survivors together: ' + m['composite']]))
     report.append(f"signals: {len(m['final_list'])}, tests {m['tests_counted']}")
 
-# fair value
+# fair value: the model's own table, its tags, and the skeptic's changes
 r = safe('wf_0f64de1b-12c'); m = r.get('value:model'); k = r.get('value:skeptic') or {}
 if isinstance(m, dict) and m.get('cities'):
-    no = set(k.get('cannot_say', [])); tags = {t['id']: t['to'] for t in k.get('tag_changes', [])}; out = {}
+    num = lambda x: None if x in ('', None, 'nan') else float(x)
+    F = {int(q['id']): q for q in csv.DictReader(open(S + 'value/model/city_values.csv'))}
+    no = set(k.get('cannot_say') or []); tags = {t['id']: t['to'] for t in k.get('tag_changes') or []}; out = {}; m, n, miss = fix(m, k.get('corrections')); json.dump(miss, open(S + 'atlas/missed_value.json', 'w'), ensure_ascii=False, indent=1)
     for c in m['cities']:
-        t = tags.get(c['id'], c['tag']); t = 'cannot say' if c['id'] in no else t
-        out[c['id']] = dict(p=c['price_psf'], lo=c['fair_low'], mid=c['fair_mid'], hi=c['fair_high'], gap=c['gap_pct'], tag=t, conf=c['confidence'], why=c['why'])
+        q = F[c['id']]; t = tags.get(c['id'], c['tag']); t = 'cannot say' if c['id'] in no else t
+        out[c['id']] = dict(p=num(q['price_psf']), lo=num(q['fair_low']), mid=num(q['fair_mid']), hi=num(q['fair_high']), gap=c['gap_pct'], tag=t, conf=c['confidence'], why=c['why'], typ=num(q['gap_vs_typical_pct']), vs=q['tag_against_typical_place'], rt=[num(q[z]) for z in ('v_rent', 'v_income', 'v_cost', 'v_peers')], w=[num(q[z]) for z in ('w_rent', 'w_income', 'w_cost', 'w_peers')], y=num(q['gross_yield']), yq=q['yield_quality'][:1], reach=num(q['reach_pct']), own=num(q['own_past_gap_pct']), tilt=num(q['value_tilt_10y_pts_a_year']), live=num(q['fair_mid_if_you_live_in_it']))
     put('value.json', dict(cities=out, method=m['method'], national=m['national_view'], predicts=m['what_it_predicts'], gold=m['gold_and_equity_view'], cash=m['cash_adjustment'], weak=m['weak_points'], verdict=k.get('verdict', ''), safe=k.get('safe_claims', [])))
-    os.makedirs(S + 'value/model', exist_ok=True)
     with open(S + 'value/model/city_values_final.csv', 'w') as f:
-        w = csv.writer(f); w.writerow(['id', 'gap_pct', 'tag', 'confidence'])
-        for i, c in out.items(): w.writerow([i, '' if c['tag'] == 'cannot say' else c['gap'], c['tag'], c['conf']])
-    report.append(f"values: {len(out)}, cannot say {sum(c['tag'] == 'cannot say' for c in out.values())}, tag changes {len(tags)}")
+        w = csv.writer(f); w.writerow(['id', 'gap_pct', 'tag', 'confidence', 'tilt', 'y', 'yq'])
+        for i, c in out.items(): w.writerow([i, '' if c['tag'] == 'cannot say' else c['gap'], c['tag'], c['conf'], '' if c['tilt'] is None else c['tilt'], '' if c['y'] is None else c['y'], c['yq']])
+    report.append(f"values: {len(out)}, cannot say {sum(c['tag'] == 'cannot say' for c in out.values())}, tag changes {len(tags)}, corrections {n}, by hand {len(miss)}")
 
 print('\n'.join(report) or 'nothing finished yet')

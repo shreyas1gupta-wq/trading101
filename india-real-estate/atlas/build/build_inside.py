@@ -43,6 +43,17 @@ for res in (R, R2):
         if isinstance(x, dict) and x.get('value_list'):
             for v in x['value_list']: gap[(int(v['city_id']), v['locality'].lower())] = dict(g=round(v['gap_pct']), r=v['reading'], w=v['likely_reason'])
             for v in x['dear_list']: gap[(int(v['city_id']), v['locality'].lower())] = dict(g=round(v['gap_pct']), r='dear', w=v['likely_reason'])
+# the analyst's file holds the gap for every area, not only the extremes
+AN = {}
+for f in ('inside/analysis.json', 'inside/analysis2.json'):
+    try:
+        for l in json.load(open(S + f))['localities']: AN[(int(l['city_id']), l['locality'].lower())] = l
+    except FileNotFoundError: pass
+for k, l in AN.items():
+    if l.get('gap_pct') is None: continue
+    if k in gap: gap[k]['g'] = round(l['gap_pct'])
+    else: gap[k] = dict(g=round(l['gap_pct']), r='fair' if abs(l['gap_pct']) < 20 else 'unclear', w='')
+    gap[k]['rg'] = None if l.get('rent_gap_pct') is None else round(l['rent_gap_pct']); gap[k]['kc'] = round(l['km_centre'], 1); gap[k]['kh'] = round(l['km_nearest_hub'], 1); gap[k]['pm'] = round(l['price_mid_psf'])
 out = {}; n = 0
 for i, d in C.items():
     la, lo = float(P[i]['lat']), float(P[i]['lon']); L = []
@@ -57,7 +68,7 @@ for i, d in C.items():
 A = {}
 for res in (R, R2):
     for k, x in res.items():
-        if isinstance(x, dict) and x.get('rules') and x.get('findings'): A = dict(headline=x['headline'], findings=x['findings'], rules=x['rules'], weak=x['weak_points'])
+        if isinstance(x, dict) and x.get('rules') and x.get('findings'): A = dict(headline=re.sub(r'\s*Full results:.*$', '', x['headline'], flags=re.S), findings=[dict(finding=re.sub(r'^(No|Yes)\. ', '', f.get('plain_words') or f['pattern']), title=f['pattern'], size=f['size'], evidence=f.get('cities_agree') or f.get('evidence') or '', strength=f['strength']) for f in x['findings']], rules=x['rules'], weak=x['weak_points'])
     for k, x in res.items():
         if isinstance(x, dict) and x.get('corrected_rules') and A: A['rules'] = x['corrected_rules']; A['verdict'] = x['verdict']; A['fails'] = x['does_not_hold']
 json.dump(dict(cities=out, analysis=A), open(S + 'atlas/data/localities.json', 'w'), ensure_ascii=False, separators=(',', ':'))

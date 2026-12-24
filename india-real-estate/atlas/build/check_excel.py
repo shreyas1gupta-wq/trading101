@@ -7,14 +7,14 @@ with contextlib.redirect_stdout(io.StringIO()):
     sp=importlib.util.spec_from_file_location('cd',S+'atlas/check_deal.py'); cd=importlib.util.module_from_spec(sp); os.chdir(S+'atlas'); sp.loader.exec_module(cd)
 from scipy.stats import norm; from scipy.optimize import brentq
 ids={c['name']:c['id'] for c in json.load(open('data/atlas.json'))['cities']}
-deal=[dict(),dict(place='Greater Noida-Yamuna Expressway',price=65,rent=14000,disc=.1,yrs=4,buy=.07,uc='Yes',loan=.75,rate=.105),dict(place='Mumbai',price=240,rent=60000,yrs=22,buy=.07,loan=.5,h=.09,infl=.05,rg=.06),dict(place='Kota',price=40,rent=11000,disc=-.05,yrs=1,loan=.25)]
-base=dict(place='Bengaluru',price=100,rent=33000,disc=0,yrs=10,buy=.076,uc='No',loan=0,rate=.0925,ly=20,tax=.312,h=.07,infl=.04,rg=.04,lost=.35)
+deal=[dict(),dict(place='Greater Noida-Yamuna Expressway',price=65,rent=14000,disc=.1,yrs=4,buy=.07,uc='Yes',loan=.75,rate=.105),dict(place='Mumbai',price=240,rent=60000,yrs=22,age=0,buy=.07,loan=.5,h=.09,infl=.05,rg=.06),dict(place='Kota',price=40,rent=11000,disc=-.05,yrs=1,loan=.25)]
+base=dict(place='Bengaluru',price=100,rent=33000,disc=0,yrs=10,buy=.076,uc='No',loan=0,rate=.0925,ly=20,tax=.312,h=.07,infl=.04,rg=.04,lost=.35,brk=.0118,cg=.13,age=.007)
 rent=[dict(),dict(own='Yes',ltc=.6),dict(plot=2153,land=5000,built=6600,cost=2000,appr=3,build=18,delay=9,over=.25,ltc=.6,rate=.105,rent=96000,vac=.2,fill=8,opex=.1,landg=.01,rentg=.03)]
 sell=[dict(),dict(ltc=0,units=7,months=30,price=7100),dict(own='Yes',units=3,months=8,over=.3,delay=11,appr=6,price=4900,rate=.15)]
 n=max(len(deal),len(rent),len(sell)); files=[]
 for k in range(n):
     wb=load_workbook(X); d=wb['Deal check']; v={**base,**(deal[k] if k<len(deal) else {})}
-    for i,q in enumerate(('place','price','rent','disc','yrs','buy','uc','loan','rate','ly','tax','h','infl','rg','lost'),4): d.cell(i,2).value=v[q]
+    for i,q in enumerate(('place','price','rent','disc','yrs','buy','uc','loan','rate','ly','tax','h','infl','rg','lost','brk','cg','age'),4): d.cell(i,2).value=v[q]
     for name,L,keys in (('Build to rent',rent,('own','plot','land','duty','built','cost','over','soft','fixed','appr','build','delay','ltc','rate','rent','vac','fill','opex','muni','landg','rentg')),('Build to sell',sell,('own','plot','land','duty','built','cost','over','soft','fixed','appr','build','delay','ltc','rate','area','price','units','months'))):
         w=wb[name]; o=L[k] if k<len(L) else {}
         for i,q in enumerate(keys,4):
@@ -30,7 +30,7 @@ for k,f in enumerate(files):
     assert json.loads(out[k])['total_errors']==0,out[k]
     wb=load_workbook(f,data_only=True); d=wb['Deal check']
     if k<len(deal):
-        v={**base,**deal[k]}; cid=ids[v['place']]; kw=dict(infl=v['infl']*100,tax=v['tax'],lost=v['lost'],rg=v['rg'],uc=v['uc']=='Yes',disc=v['disc'],loan=v['loan'],rate=v['rate']); go=lambda r:cd.irr(v['price']*1e5,v['rent'],v['buy']*100,v['yrs'],r,**kw); m,l,u=[cd.growth(cid,v['yrs'],z) for z in('mid','lo','hi')]
+        v={**base,**deal[k]}; cid=ids[v['place']]; kw=dict(age=v['age']*100,infl=v['infl']*100,tax=v['tax'],lost=v['lost'],rg=v['rg'],uc=v['uc']=='Yes',disc=v['disc'],loan=v['loan'],rate=v['rate']); go=lambda r:cd.irr(v['price']*1e5,v['rent'],v['buy']*100,v['yrs'],r,**kw); m,l,u=[cd.growth(cid,v['yrs'],z) for z in('mid','lo','hi')]
         for row,r in ((8,l),(9,m),(10,u)): cmp(f'deal {k} row {row}',d.cell(row,8).value*100,go(r),.002)
         lo_=next(z for z in (0,1,2,3,4,5,6,8) if go(z)>-55) if go(l)<v['h']*100 else l; need=brentq(lambda g:go(g)-v['h']*100,lo_,30); sd=(u-m)/1.2816 if need>m else (m-l)/1.2816; cmp(f'deal {k} needed',d['F14'].value*100,need,.002); cmp(f'deal {k} odds',d['F15'].value,round(100*(1-norm.cdf((need-m)/sd))),.6)
         for i,L in enumerate((0,.25,.5,.75)):

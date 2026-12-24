@@ -7,8 +7,8 @@ def growth(cid,y,k):
     if y<=1: return g(1)
     for a,b in zip(hs,hs[1:]):
         if y<=b: w=(math.log(y)-math.log(a))/(math.log(b)-math.log(a)); return g(a)*(1-w)+g(b)*w
-def irr(price,rent,buy,yrs,real,infl=4,tax=.312,lost=.35,rg=.04,uc=False,disc=0,loan=0,rate=.0925):
-    cost=price*(1+buy/100+(.05 if uc else 0)+.0118); mkt=price/(1-disc); sale=mkt*((1+real/100)*(1+infl/100))**yrs*(1-.0118); L=price*loan
+def irr(price,rent,buy,yrs,real,age=.7,infl=4,tax=.312,lost=.35,rg=.04,uc=False,disc=0,loan=0,rate=.0925):
+    cost=price*(1+buy/100+(.05 if uc else 0)+.0118); mkt=price/(1-disc); sale=mkt*((1+(real-age)/100)*(1+infl/100))**yrs*(1-.0118); L=price*loan
     flows=[-(cost-L)]; r=rate/12; emi=L*r/(1-(1+r)**-240) if L else 0; bal=L
     for t in range(1,yrs+1):
         R=rent*12*(1+rg)**(t-1); x=R*(1-lost); paid=0

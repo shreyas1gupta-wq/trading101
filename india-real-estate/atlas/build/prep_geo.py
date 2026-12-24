@@ -19,7 +19,8 @@ json.dump(out,open('data/growth-maps.json','w'),separators=(',',':')); import os
 # 3. price histories (NHB published reports), quarterly, 42 places + average of 50
 h=pd.read_csv(S+'india/raw/nhb_city_index_history.csv'); L=h[h.series=='assessment prices, linked']; w=L.pivot_table(index='quarter_end',columns='nhb_city',values='value',aggfunc='first').sort_index(); pid=L.dropna(subset=['place_id']).drop_duplicates('nhb_city').set_index('nhb_city').place_id.astype(int)
 for _n,_i in {'Meerut':76,'Pimpri Chinchwad':77,'Kalyan Dombivali':78,'New Town Kolkata':79}.items(): pid[_n]=_i
-H={'quarters':list(w.index),'cities':{}}
+_full=[str(q.asfreq('M','E')) for q in pd.period_range(pd.Period(w.index[0],'M').asfreq('Q'),pd.Period(w.index[-1],'M').asfreq('Q'),freq='Q')]; _gap=[q for q in _full if q not in w.index]; w=np.exp(np.log(w.reindex(_full)).interpolate(limit=3,limit_area='inside')); print('quarters',len(_full),'filled by a straight line',_gap)
+H={'quarters':list(w.index),'gap':_gap,'cities':{}}
 for c0 in w.columns:
     if c0 in pid.index: H['cities'][int(pid[c0])]=[None if pd.isna(x) else round(float(x),1) for x in w[c0]]
 gm=np.exp(np.log(w).mean(axis=1)); H['average50']=[round(float(x),1) for x in gm];

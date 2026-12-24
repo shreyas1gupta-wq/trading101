@@ -2,7 +2,7 @@
 import json, os, csv, numpy as np, pandas as pd
 S='/tmp/claude-0/s/368265425706/scratchpad/'; A=json.load(open(S+'atlas/data/atlas.json')); C={c['id']:c for c in A['cities']}; ST={s['name']:s for s in A['states']}
 idx=sorted(C); g5=pd.Series({i:C[i]['g5'] for i in idx},dtype=float); grad=pd.Series({i:C[i]['grad'] for i in idx},dtype=float)
-P=dict(infl=4.0,real_mid=1.0,sd_lo=2.34,sd_hi=3.90,sd_flat=1.3,rent_growth=4.0,lost=.35,tax=.312,cgt=.13,broker=.0118,loan_rate=9.25,years=10,runup=.50,stock=.25,land=.5,value_per10=.20,value_cap=.6)
+P=dict(age=0.7,infl=4.0,real_mid=1.0,sd_lo=2.34,sd_hi=3.90,sd_flat=1.3,rent_growth=4.0,lost=.35,tax=.312,cgt=.13,broker=.0118,loan_rate=9.25,years=10,runup=.50,stock=.25,land=.5,value_per10=.20,value_cap=.6)
 r01=lambda s:(2*s.rank(pct=True)-1-1/s.notna().sum())
 T=pd.DataFrame(index=idx); cy=pd.read_csv(S+'model/cycle_tilt.csv').set_index('id')['tilt'].astype(float).reindex(idx); T['cycle']=cy; pass  # graduates carry no weight at 10 years: the link in India reverses between periods and registered prices do not confirm it
 land=pd.read_csv(S+'forces/land_supply_city_scores.csv').set_index('id')['scarcity_effect_judg'].astype(float).reindex(idx)
@@ -10,10 +10,13 @@ if os.path.exists(S+'forces/next25_effects.csv'): land=land.fillna(pd.read_csv(S
 T['land']=P['land']*(land-land.mean())
 f=S+'model/stock_signal.csv'      # id, z : unsold stock against the market's own past, + = more than usual
 T['stock']=-P['stock']*pd.read_csv(f).set_index('id')['z'].clip(-1.5,1.5).reindex(idx) if os.path.exists(f) else np.nan
+# Value and cycle stage both notice a city that has run ahead of its own past (they correlate about 0.7), so where both exist their sum is cut by 1/(1+correlation).
 f=S+'value/model/city_values_final.csv'
-T['value']=(-P['value_per10']*pd.read_csv(f).set_index('id')['gap_pct'].astype(float)/10).clip(-P['value_cap'],P['value_cap']).reindex(idx) if os.path.exists(f) else np.nan
+if os.path.exists(f):
+    _v=pd.read_csv(f).set_index('id')['tilt'].astype(float).reindex(idx); _b=_v.notna()&T['cycle'].notna(); _r=T.loc[_b,'cycle'].corr(_v[_b]); _k=1/(1+max(0,_r)); T['value']=_v.where(~_b,_v*_k); T['cycle']=T['cycle'].where(~_b,T['cycle']*_k); print('overlap of cycle and value',round(_r,2),'kept',round(_k,2),'of each in',int(_b.sum()),'places')
+else: T['value']=np.nan
 tilt=T.fillna(0).sum(axis=1).clip(-1.2,1.2)
-yf=S+'value/inputs/rents.csv'; Y=pd.read_csv(yf).set_index('id')['gross_yield_mid'].astype(float).reindex(idx) if os.path.exists(yf) else pd.Series(np.nan,index=idx)
+yf=S+'value/inputs/rents.csv'; Y=pd.read_csv(f).set_index('id')['y'].astype(float).reindex(idx) if os.path.exists(f) else pd.read_csv(yf).set_index('id')['gross_yield_mid'].astype(float).reindex(idx)
 own=pd.Series({i:(C[i].get('y_mb') or C[i].get('y_gpg')) for i in idx},dtype=float); y=Y.fillna(own); ymed=float(y.median()) if y.notna().any() else 3.6; y_used=y.fillna(ymed)
 def irr(fl):      # fl: draws x (n+1)
     lo=np.full(len(fl),-.95); hi=np.full(len(fl),1.); t=np.arange(fl.shape[1])
@@ -22,7 +25,7 @@ def irr(fl):      # fl: draws x (n+1)
     return (lo+hi)/2*100
 rng=np.random.default_rng(20261223); Z=np.sort(rng.standard_normal(6000)); E=rng.standard_normal(6000); N=P['years']
 def run(i,loan=0.,real=None):
-    b=ST.get(C[i]['state'],{}).get('buy') or 7.0; cost=1+b/100+P['broker']; g=(P['real_mid']+tilt[i] if real is None else real)+np.where(Z<0,Z*P['sd_lo'],Z*P['sd_hi'])+E*P['sd_flat']; nom=(1+g/100)*(1+P['infl']/100); sale=nom**N*(1-P['broker']); R=y_used[i]/100*(1+P['rent_growth']/100)**np.arange(N); kept=R*(1-P['lost']); after=np.zeros(N)
+    b=ST.get(C[i]['state'],{}).get('buy') or 7.0; cost=1+b/100+P['broker']; g=(P['real_mid']-P['age']+tilt[i] if real is None else real)+np.where(Z<0,Z*P['sd_lo'],Z*P['sd_hi'])+E*P['sd_flat']; nom=(1+g/100)*(1+P['infl']/100); sale=nom**N*(1-P['broker']); R=y_used[i]/100*(1+P['rent_growth']/100)**np.arange(N); kept=R*(1-P['lost']); after=np.zeros(N)
     r=P['loan_rate']/1200; emi=loan*r/(1-(1+r)**-240) if loan else 0; bal=loan; F=np.zeros((len(Z),N+1)); F[:,0]=-(cost-loan)
     for t in range(1,N+1):
         pay=0; inte=0

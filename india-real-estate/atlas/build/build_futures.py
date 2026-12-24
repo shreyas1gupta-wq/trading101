@@ -4,7 +4,9 @@ S = '/tmp/claude-0/s/368265425706/scratchpad/'; O = S + 'atlas/data/'; sys.path.
 from res import results
 r = results('wf_ae4eb0c1-d32'); X = [v for k, v in r.items() if 'integrat' in k][0]; red = next((v for k, v in r.items() if 'red team' in k), None) or {}
 text = json.dumps(X, ensure_ascii=False); hit, miss = 0, []
-for c in red.get('corrections') or []:
+for c in (red.get('corrections') or []) + (red.get('numbers_to_change') or []):
+    if not isinstance(c, dict): miss.append(c); continue
+    if 'from' in c: miss.append(c); continue
     a, b = c.get('wrong'), c.get('right')
     if not (isinstance(a, str) and isinstance(b, str)): miss.append(c); continue
     a1, b1 = json.dumps(a, ensure_ascii=False)[1:-1], json.dumps(b, ensure_ascii=False)[1:-1]

@@ -18,7 +18,7 @@ def irr(F):
 out=[]
 for k in (1,2,3,5,10):
     for loan in (0,.5):
-        F=sum(flows(P['real_mid']+nat+rng.standard_normal(n)*CITY+rng.standard_normal(n)*P['sd_flat'],loan) for _ in range(k))/k; x=irr(F); q=np.percentile(x,[25,75])
+        F=sum(flows(P['real_mid']-P['age']+nat+rng.standard_normal(n)*CITY+rng.standard_normal(n)*P['sd_flat'],loan) for _ in range(k))/k; x=irr(F); q=np.percentile(x,[25,75])
         out.append(dict(k=k,loan=loan,bear=round(x[x<=q[0]].mean(),1),base=round(float(np.median(x)),1),bull=round(x[x>=q[1]].mean(),1),infl=round((x<P['infl']).mean()*100),loss=round((x<0).mean()*100,1),seven=round((x>=7).mean()*100)))
         print(out[-1])
 json.dump(out,open(S+'atlas/data/spread.json','w'))
