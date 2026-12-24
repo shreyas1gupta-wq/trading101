@@ -115,7 +115,7 @@
 }
 ],
 "reading": [
-"Winners keep winning for about three years. Part of that is the index itself, which averages four quarters, but the lead is still there if you wait a year before measuring.",
+"In this window, which starts in 2018, winners kept winning for about three years. Part of that is the index itself, which averages four quarters. A wider test on every start date since 2013 found no gain worth using, so past growth gets no weight in our numbers.",
 "By year seven it turns round: the 5-year winners lagged, and our rule, which is wary of them, was right. That matches the US, UK and Malaysia.",
 "Our rule is no use for a 3-year trade. Do not use the 10-year list to flip.",
 "Graduates did best of all here, but every window sits inside the 2020 to 2026 boom. From 2013 to 2020 the same rule lost, so we do not lean on it for ten years.",
@@ -257,10 +257,10 @@
 },
 {
 "l": "India, our setting",
-"s": "2026 to 2056, range -0.6 to 4.0",
-"p": 1.7,
-"a": -0.6,
-"b": 4.0,
+"s": "2026 to 2056, range -0.8 to 3.7",
+"p": 1.4,
+"a": -0.8,
+"b": 3.7,
 "hot": true
 }
 ]
@@ -299,6 +299,87 @@
 }
 ],
 "note": "Points of return a year over 30 years. Hold for 10 years instead and 10% off the price is worth 1.05 points a year, more than twice the city edge."
+},
+"look": {
+"title": "When other countries' prices looked like India's do now",
+"lede": "India's home prices, after inflation, are flat over five years and about 9% below their high. We found the 40 past moments in 21 countries whose price path looked most like that, and read off what came next.",
+"rows": [
+{
+"l": "3 years later, look-alikes",
+"v": [
+-5.3,
+-1.2,
+2.6,
+5.3,
+7.1
+],
+"neg": 32,
+"hot": true
+},
+{
+"l": "3 years later, any date",
+"v": [
+-5.0,
+-1.4,
+1.9,
+5.4,
+8.9
+],
+"neg": 34
+},
+{
+"l": "5 years later, look-alikes",
+"v": [
+-3.1,
+-0.2,
+1.6,
+4.6,
+6.0
+],
+"neg": 30,
+"hot": true
+},
+{
+"l": "5 years later, any date",
+"v": [
+-3.9,
+-1.1,
+1.8,
+4.7,
+7.5
+],
+"neg": 34
+},
+{
+"l": "10 years later, look-alikes",
+"v": [
+-1.4,
+-0.5,
+1.5,
+3.7,
+5.2
+],
+"neg": 30,
+"hot": true
+},
+{
+"l": "10 years later, any date",
+"v": [
+-1.6,
+-0.3,
+1.5,
+3.7,
+6.4
+],
+"neg": 29
+}
+],
+"reading": [
+"The look-alikes did about the same as any date picked at random. The shape of the recent past says almost nothing about the next ten years.",
+"We tested the method too. Standing at each past year and using only what was known, look-alikes missed the ten-year result by 2.6 points a year. One plain average missed by 2.7.",
+"Over ten years the middle was 1.5% a year above inflation and 30 in 100 fell. We plan on 1%, a little lower, because Indian city prices have only matched inflation since 2013.",
+"These are national averages of about 57 countries, mostly richer than India."
+]
 },
 "matrix": {
 "title": "Which starting facts ranked places over the next 30 years",
@@ -468,7 +549,7 @@ null
 },
 "burst": {
 "title": "But it came in one burst, not steadily",
-"note": "The same link for each one-year window, by start year. Nearly all of it came after 2020. In the window we committed to before looking (2013 to 2024) it was only +0.07, a fail. Extended to March 2026 it is +0.36, and about 2 in 100 random maps do as well. A separate agent then tried to break it: over the whole period, 59 in 100 random searches through 162 facts find something as good; for 2018 to 2026 only 3 in 100 do.",
+"note": "The same link for each one-year window, by start year. Nearly all of it came after 2020. In the window we committed to before looking (2013 to 2024) it was only +0.07, a fail. Extended to March 2026 it is +0.36, and about 2 in 100 random maps do as well. A separate agent then tried to break it: over the whole period, 59 in 100 random searches through 162 facts find something as good; for 2018 to 2026 only 3 in 100 do. A final judge was harsher: 84 and 14 in 100. So graduates get no weight up to ten years.",
 "rows": [
 {
 "l": "2013",

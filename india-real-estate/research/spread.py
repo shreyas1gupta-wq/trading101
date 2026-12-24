@@ -2,7 +2,7 @@
 import json, numpy as np
 S='/tmp/claude-0/s/368265425706/scratchpad/'; T=json.load(open(S+'atlas/data/ten.json')); P=T['params']; ty=float(np.median([c['y'] for c in T['cities']])); buy=7.0
 n=40000; rng=np.random.default_rng(4); CITY=2.06; lo=np.sqrt(P['sd_lo']**2-CITY**2); hi=np.sqrt(P['sd_hi']**2-CITY**2); N=P['years']
-z=rng.standard_normal(n); nat=np.where(z<0,z*lo,z*hi)
+z=rng.standard_normal(n); nat=np.where(z<0,z*lo,z*hi); nat-=np.median(nat+rng.standard_normal(n)*CITY+rng.standard_normal(n)*P['sd_flat'])      # one flat in one city gets the middle price path, as in the engine
 def flows(g,loan=0.):
     cost=1+buy/100+P['broker']; nom=(1+g/100)*(1+P['infl']/100); sale=nom**N*(1-P['broker']); R=ty/100*(1+P['rent_growth']/100)**np.arange(N); F=np.zeros((len(g),N+1)); r=P['loan_rate']/1200; emi=loan*r/(1-(1+r)**-240) if loan else 0; bal=loan; F[:,0]=-(cost-loan)
     for t in range(1,N+1):

@@ -49,7 +49,12 @@ for i,p in P.items():
         if isinstance(p.get(k),str): p[k]=[p[k]]
         p[k]=[x for x in (p.get(k) or []) if x]
     p['sources']=[s for s in p.get('sources',[]) if re.match(r'https?://',s.get('url',''))]
-keep=need+['gaps']; json.dump([{k:P[i].get(k) for k in keep} for i in sorted(P)],open(S+'atlas/data/city-pages.json','w'),ensure_ascii=False,separators=(',',':'))
+from labels_fix import LABEL
+for i,(v,note) in LABEL.items():
+    if v: P[i][v[0]]=v[1]
+    P[i]['note']=note
+w=[k for k,x in enumerate(P[10]['watch']) if 'above 8 turns the 5-year view below average' in x]; assert len(w)==1; P[10]['watch'][w[0]]='Knight Frank quarters-to-sell (5.5 in Q3 2026): above 8 would confirm the weak 5-year view; below 4 would argue against it.'
+keep=need+['gaps','note']; json.dump([{k:P[i].get(k) for k in keep} for i in sorted(P)],open(S+'atlas/data/city-pages.json','w'),ensure_ascii=False,separators=(',',':'))
 T={}
 for s in json.load(open(S+'out/state_pages_partial.json')): T[s['state']]=s
 for f in glob.glob(S+'states/*.json'):
@@ -68,6 +73,20 @@ for l,x in journal('wf_e40a332f-ace'):
     for c in (x.get('changed_calls') or []) if isinstance(x,dict) else []:
         s=T.get(c.get('state'))
         if s and c['to'] in V: s['view_5y' if '30' not in str(c['horizon']) else 'view_30y']=c['to']; sfix+=1
+for l,x in journal('wf_e40a332f-ace'):
+    for key,r,wy in (('ranking_5y','r5','w5'),('ranking_30y','r30','w30')):
+        for q in (x.get(key) or []) if isinstance(x,dict) else []:
+            m=re.match(r'(\d+)\. ([^:]+): (above average|below average|average)[^.]*\. (.*)',q); assert m and m[2] in T,q[:60]
+            T[m[2]][r]=int(m[1]); T[m[2]][wy]=m[4]; assert T[m[2]]['view_5y' if r=='r5' else 'view_30y']==m[3],(m[2],r,m[3])
+def reword(st,a,b):
+    t=json.dumps(T[st],ensure_ascii=False); assert t.count(a)==1,(st,a,t.count(a)); T[st]=json.loads(t.replace(a,b))
+reword('Uttar Pradesh','state growth has not persisted in India (rank correlation 0.09 between 1993-2008 and 2009-2024, project test)','state growth has carried over only weakly in India, and has not lined up with home prices')
+reword('Uttarakhand','because state growth has not persisted in India','because state growth has carried over only weakly in India, and has not lined up with home prices')
+reword('Dadra and Nagar Haveli and Daman and Diu','and only 11% are graduates, the lowest','and only 11% of town workers are graduates, the lowest')
+reword('Assam','the lowest of 36 (India 14.1%)','the lowest of 36 on that count (India 14.1%)')
+for s0 in T.values():
+    for q in s0['sources']:
+        if 'mhrera.com' in q['url']: q['title']='RERA counts by state (a third-party table, not an official site)'
 hn,hb=hand_fixes.states(T); print('states by hand',hn,'did not match',hb)
 json.dump([T[k] for k in sorted(T)],open(S+'atlas/data/state-pages.json','w'),ensure_ascii=False,separators=(',',':'))
 print('city pages',len(P),'fixes',fix,'| state pages',len(T),'fixes',sfix,'| problems',bad[:12],'| corrections not matched',len(missed)); json.dump(missed,open(S+'atlas/missed.json','w'),ensure_ascii=False,indent=1)

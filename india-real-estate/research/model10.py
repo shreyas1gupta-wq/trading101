@@ -23,9 +23,9 @@ def irr(fl):      # fl: draws x (n+1)
     for _ in range(26):
         m=(lo+hi)/2; v=(fl/(1+m[:,None])**t).sum(1); lo=np.where(v>0,m,lo); hi=np.where(v>0,hi,m)
     return (lo+hi)/2*100
-rng=np.random.default_rng(20261223); Z=np.sort(rng.standard_normal(6000)); E=rng.standard_normal(6000); N=P['years']
+rng=np.random.default_rng(20261223); Z=np.sort(rng.standard_normal(6000)); E=rng.standard_normal(6000); N=P['years']; NOISE=np.where(Z<0,Z*P['sd_lo'],Z*P['sd_hi'])+E*P['sd_flat']; NOISE-=np.median(NOISE)      # a single flat's own luck lifts the middle of a lopsided range by 0.25 points: taken out, so the middle flat gets the middle price path and the calculators agree
 def run(i,loan=0.,real=None):
-    b=ST.get(C[i]['state'],{}).get('buy') or 7.0; cost=1+b/100+P['broker']; g=(P['real_mid']-P['age']+tilt[i] if real is None else real)+np.where(Z<0,Z*P['sd_lo'],Z*P['sd_hi'])+E*P['sd_flat']; nom=(1+g/100)*(1+P['infl']/100); sale=nom**N*(1-P['broker']); R=y_used[i]/100*(1+P['rent_growth']/100)**np.arange(N); kept=R*(1-P['lost']); after=np.zeros(N)
+    b=C[i].get('buy') or 7.0; cost=1+b/100+P['broker']; g=(P['real_mid']-P['age']+tilt[i] if real is None else real)+NOISE; nom=(1+g/100)*(1+P['infl']/100); sale=nom**N*(1-P['broker']); R=y_used[i]/100*(1+P['rent_growth']/100)**np.arange(N); kept=R*(1-P['lost']); after=np.zeros(N)
     r=P['loan_rate']/1200; emi=loan*r/(1-(1+r)**-240) if loan else 0; bal=loan; F=np.zeros((len(Z),N+1)); F[:,0]=-(cost-loan)
     for t in range(1,N+1):
         pay=0; inte=0
@@ -40,9 +40,9 @@ for i in idx:
     u=run(i); l=run(i,.5); out.append(dict(id=i,name=C[i]['name'],tilt=round(float(tilt[i]),2),y=round(float(y_used[i]),1),y_known=bool(measured[i]),parts={k:(None if pd.isna(T.loc[i,k]) else round(float(T.loc[i,k]),2)) for k in T.columns},**{k:round(float(v),1) for k,v in u.items()},loan={k:round(float(v),1) for k,v in l.items()}))
 # how sure is the order? shake every input by its own error and count how often each place lands in the best 25
 base=pd.Series({o['id']:o['base'] for o in out},dtype=float); _y,_t=y_used.copy(),tilt.copy(); q=10; b0=run(q)['base']; y_used[q]=_y[q]+.5; dy=(run(q)['base']-b0)/.5; y_used[q]=_y[q]; tilt[q]=_t[q]+.5; dt=(run(q)['base']-b0)/.5; tilt[q]=_t[q]
-vj=json.load(open(S+'atlas/data/value.json'))['cities'] if os.path.exists(S+'atlas/data/value.json') else {}
+_v2=pd.read_csv(f).set_index('id') if os.path.exists(f) else pd.DataFrame()
 def yr(i):
-    r=(vj.get(str(i)) or {}).get('yr') or [None,None]; return np.log(r[1]/r[0])/2.563 if r[0] and r[1] else np.log(5.1/2.6)/2.563
+    a,b=(_v2.loc[i,'y_low'],_v2.loc[i,'y_high']) if i in _v2.index else (np.nan,np.nan); return np.log(b/a)/2.563 if a==a and b==b and a>0 else np.log(5.1/2.6)/2.563
 sy=np.array([yr(i) for i in idx]); r2=np.random.default_rng(7); K=4000; Yv=y_used.to_numpy(dtype=float); part=T.fillna(0).to_numpy(); B0=base.reindex(idx).to_numpy(); hits=np.zeros(len(idx)); low=np.zeros(len(idx))
 for _ in range(K):
     ys=Yv*np.exp(r2.standard_normal(len(idx))*sy); w=np.clip(r2.normal(1,.6,part.shape[1]),0,None); ts=np.clip(part@w,-1.2,1.2)+r2.normal(0,.25,len(idx)); e=B0+dy*(ys-Yv)+dt*(ts-tilt.to_numpy()); o=np.argsort(-e); hits[o[:25]]+=1; low[o[-25:]]+=1

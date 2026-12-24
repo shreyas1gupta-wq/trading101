@@ -66,6 +66,14 @@ for i, d in C.items():
         g = gap.get((i, l['name'].lower()))
         L.append(dict(n=l['name'], z=l['zone'], s=l['stage'], p=[lo_p, hi_p], m=round(mid) if mid else None, w=clean(l['price_when']), c1=num(l['change_1y_pct']), c5=num(l['change_5y_pct']), r=[r1, r2], y=num(l['yield_pct']), mt=l['metro'], mk=num(l['metro_km']), mw=clean(l['metro_when']), hub=l['job_hub'], hk=num(l['hub_km']), up=clean(l['coming']), hz=clean(l['hazard']), call=l['call'], why=clean(l['why']), u=l['source_url'], k=round(r, 1), x=round(50 + x * 2, 1), y0=round(50 - y * 2, 1), g=g))
     n += len(L); out[i] = dict(basis=clean(d['price_basis']), L=L, how=clean(d['how_the_city_works']), value=clean(d['best_value']), traps=clean(d['traps']), next=clean(d['next_five_years']), sources=d['sources'])
+# second wave: the same distance model (its shared slopes), worked out here because the analyst only saw the first ten cities
+for i, c in out.items():
+    if any(k[0] == i for k in AN): continue
+    X = [(l, math.log(l['m']) + .459 * math.log(1 + l['k']) + .147 * math.log(1 + (l['hk'] or 5)) - (.073 if l['mt'] == 'open' and (l['mk'] or 9) <= 1.5 else 0)) for l in c['L'] if l['m']]
+    if len(X) < 6: continue
+    for l, v in X:
+        rest = [w for m, w in X if m is not l]; g = round((math.exp(v - sum(rest) / len(rest)) - 1) * 100)      # each area is judged against the others, not itself
+        l['g'] = dict(g=g, r='unclear', w='', kc=l['k'], kh=l['hk'], pm=l['m'], rg=None, big=int(abs(g) >= 35))
 A = {}
 for res in (R, R2):
     for k, x in res.items():

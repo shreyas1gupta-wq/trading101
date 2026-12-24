@@ -47,11 +47,14 @@ rng=np.random.default_rng(11); n=2000; R=np.zeros((n,len(c))); full=pd.concat([T
 for r in range(n):
     w=np.r_[rng.uniform(0,1.6), rng.uniform(0,2*k,J.shape[1])*(rng.random(J.shape[1])>.2)]; s=Z@w+rng.uniform(0,2*ks)*KIND.to_numpy(); R[r]=pd.Series(s).rank(pct=True)
 top=(R>2/3).mean(0); bot=(R<1/3).mean(0)
+import csv as _csv
+TEN={c['id']:c['tilt'] for c in json.load(open(S+'atlas/data/ten.json'))['cities']}      # price cycle, land limits and price against fair value, from the 10-year engine, which runs first
+LEAN={int(r['id']):float(r['tilt_points_a_year_1_and_2y']) for r in _csv.DictReader(open(S+'proxylab/judge/current_tilt_75_places_2026Q3.csv')) if r['tilt_points_a_year_1_and_2y'] not in ('','nan')}      # the two signals that earned a small lean, year 1 and 2 only
 run=pd.read_csv(S+'model/cycle_tilt.csv').set_index('id')['tilt'].astype(float).reindex(c.index); out=[]
 for j,i in enumerate(c.index):
     f={}
     for h in (1,3,5,10,30):
-        pi=P['infl_short'] if h<=5 else P['infl_long']; t10=float(run[i]) if h==10 and pd.notna(run[i]) else 0; sh=float(tilt[i]) if h==30 else (t10 if h==10 else 0)
+        pi=P['infl_short'] if h<=5 else P['infl_long']; t10=TEN.get(int(i),0) if h==10 else 0; sh=float(tilt[i]) if h==30 else (t10 if h==10 else (LEAN.get(int(i),0) if h==1 else 0))
         f[h]=dict(lo=round(P['real_lo'][h]+sh,2),mid=round(P['real_mid'][h]+sh,2),hi=round(P['real_hi'][h]+sh,2),tilt=round(sh,2),odds=round(100*Phi(sh/P['sd_city'][h])))
     parts=[dict(k='graduates',v=round(float(T.loc[i,'graduates']),3),tested=True)]+[dict(k=x,v=round(float(k*J.loc[i,x]),3),tested=False) for x in J.columns]+[dict(k='kind',v=round(float(ks*KIND[i]),3),tested=False)]
     out.append(dict(id=int(i),name=c.name[i],tilt=round(float(tilt[i]),3),odds30=f[30]['odds'],odds10=f[10]['odds'],parts=parts,f=f,top=round(float(top[j]),2),bot=round(float(bot[j]),2),runup=None if pd.isna(run[i]) else round(float(run[i]),2)))

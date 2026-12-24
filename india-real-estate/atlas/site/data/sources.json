@@ -14,7 +14,7 @@
 {
 "h": "How the price ranges are made",
 "p": [
-"1, 3 and 5 years: the middle equals inflation (4.0% a year, the average of the last three years). No city rule beat this in tests on 50 Indian cities.",
+"1 year: the middle equals inflation (4.0% a year, the average of the last three years). 3 and 5 years: inflation, the same for every place. No city rule beat that in tests on 50 Indian cities.",
 "10 years: the middle is 1% a year above inflation, moved up or down a little for the stage of each place's price cycle, its land limits and its price against fair value.",
 "30 years: the middle is 1.4% a year above inflation, the odds-weighted middle of six futures. India's own homes did 1.5% to 2.5% from 1990 to 2026, and 13 countries that passed India's income level since 1939 had a middle of 1.8%. We go lower because India will age and its homes start dear.",
 "We checked the ranges on 50 Indian cities since 2013. They held 90, 93, 93 and 83 times in 100 at 1, 3, 5 and 10 years, against the 80 we aim for. At ten years every miss was on the low side.",
@@ -30,7 +30,7 @@
 "Flat prices from different firms use different areas and kinds of price. Use the 2023 carpet-price column to rank places and the newest price only to describe one place.",
 "Satellite built-up figures after 2018 are extrapolated by the publisher.",
 "White- and blue-collar shares for single places come from small samples. The gap between two places is often within the error.",
-"Rent yields exist for about 14 places only."
+"Rents against prices are measured in only 20 places. Everywhere else we assume rent of 3.6% of the price a year."
 ]
 }
 ],

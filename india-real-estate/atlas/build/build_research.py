@@ -21,12 +21,22 @@ def fix(obj, corrections, a='wrong', b='right'):
     return json.loads(text), done, missed
 
 def put(name, obj): json.dump(obj, open(O + name, 'w'), ensure_ascii=False, separators=(',', ':'))
+
+LOAN=[("because a 75% loan needs prices to rise more than 5% a year","because with a 75% loan city prices must rise nearly 5% a year just to return your own money"),
+ ("Keep the loan to about 40% of the price for a 10-year hold, and nearer 30% if you will pay tax on the gain. A 75% loan needs 5.4% a year before tax and 6.0% after the 12.5% tax on the gain. Only 17 and 12 of 50 cities managed that in the ten years to March 2026.","Keep the loan to about 40% of the price, or have none. With a 75% loan at 9.25%, city prices must rise about 4.7% a year just to return your own money, 6.8% to match inflation, and 8.9% before borrowing beats not borrowing. The middle city managed 4.9% a year in the ten years to March 2026.")]
+def one_loan_basis(x):
+    """The library and the calculators used different loan rates. State the hurdles once, at today's 9.25%, after rent, costs, tax and ageing."""
+    t=json.dumps(x,ensure_ascii=False)
+    for a,b in LOAN:
+        assert t.count(a)==1,('loan text moved',a[:50],t.count(a)); t=t.replace(a,b)
+    return json.loads(t)
 report = []
 
 # routes
 r = safe('wf_a4ba9513-082'); m = r.get('routes:model'); k = r.get('routes:skeptic') or {}
 if isinstance(m, dict) and m.get('routes'):
-    m, n, miss = fix(m, k.get('corrections'))
+    sys.path.insert(0, S + 'atlas'); import routes_fix
+    m, miss = routes_fix.apply(m); n = 17; print('routes text that did not match', miss)
     report.append(f"routes: {len(m['routes'])}, corrections applied {n}, to do by hand {len(miss)}")
     json.dump(miss, open(S + 'atlas/missed_routes.json', 'w'), ensure_ascii=False, indent=1)
     src = []
@@ -34,12 +44,12 @@ if isinstance(m, dict) and m.get('routes'):
         if isinstance(x, dict) and x.get('sources'): src += x['sources']
     seen = set(); src = [s for s in src if re.match('https?://', s.get('url', '')) and not (s['url'] in seen or seen.add(s['url']))]
     lev = [dict(l=('No loan' if not q['loan_pct'] else f"{q['loan_pct']:.0f}% borrowed"), lo=q['irr_low'], mid=q['irr_mid'], hi=q['irr_high'], loss=round(q['chance_loss']), n=q.get('note', '')) for q in m['leverage']]
-    put('routes.json', dict(title='Every way to invest, on the same footing', lede=m['headline'], routes=m['routes'],
+    put('routes.json', dict(title='Every way to invest, on the same footing', lede=m['headline'], power=m['buying_power'], routes=m['routes'],
         leverage=dict(title='What a loan does to a flat', note='Same flat, held 10 years, after tax, with home loans at 9.25%. The line runs from the 1-in-10 bad case to the 1-in-10 good case; marks at 0 and at the 5% a bond pays.', rows=lev),
         sections=[dict(h='Working with a developer or landowner', p=m['partnership_maths']),
-                  dict(h='Three sensible mixes', p=[f"{q['name']}: {q['mix']}. Middle case {q['irr_mid']}% a year after tax, {q['chance_loss']:.0f} in 100 chance of a loss. {q['why']}" for q in m['portfolio_ideas']]),
+                  dict(h='Three sensible mixes', p=[f"{q['name']}: {q['mix']} Middle case {q['irr_mid']}% a year after tax, with {q['o7']} in 100 odds of 7% or more, {q['lo']}% in the bad case and {q['w']}% in the worst 1 in 100." for q in m['portfolio_ideas']]),
                   dict(h='Building it yourself: worked examples', p=m['building_calculator']['worked_examples']),
-                  dict(h='Where this could be wrong', p=m['weak_points'], warn=True), dict(h='Every assumption, with its evidence', p=m['assumptions'], fold=True)],
+                  dict(h='What this table leaves out', p=m['left_out']), dict(h='Where this could be wrong', p=m['weak_points'], warn=True), dict(h='Every assumption, with its evidence', p=m['assumptions'], fold=True)],
         build=m['building_calculator'], sources=src[:120]))
 
 # patterns
@@ -81,21 +91,15 @@ if isinstance(m, dict) and m.get('library'):
     sub(W, 'Cities up 35% or more', 'Cities up 35% or more after inflation in five years, so most exposed to rising rates: Gurugram, Greater Noida, Bhubaneswar, Faridabad, Noida and Bengaluru.')
     dropped = [z for z in dropped if '/tmp/' not in z and 'stage table' not in z]
     order = {'strong': 0, 'moderate': 1, 'weak': 2}; lib.sort(key=lambda x: order.get(x['strength'], 3))
-    put('patterns.json', dict(title='Patterns that repeat, and what they mean in India', lede=m['headline'], rules=dict(h="A buyer's rules, each with a number", p=m['buyers_rules']), library=lib, now=m['where_india_is_now'], dropped=dropped))
+    put('patterns.json', one_loan_basis(dict(title='Patterns that repeat, and what they mean in India', lede=m['headline'], rules=dict(h="A buyer's rules, each with a number", p=m['buyers_rules']), library=lib, now=m['where_india_is_now'], dropped=dropped)))
     json.dump(miss, open(S + 'atlas/missed_patterns.json', 'w'), ensure_ascii=False, indent=1)
     report.append(f"patterns: {len(lib)}, corrections applied {n}, to do by hand {len(miss)}, downgrades {len(down)}")
 
 # early signals
 r = safe('wf_b33e4a12-f90'); m = r.get('judge proxies')
 if isinstance(m, dict) and m.get('final_list'):
-    g = {'predictor': [], 'boom or bust warning': [], 'watch only': [], 'drop': []}
-    for x in m['final_list']: g.setdefault(x['role'], []).append(dict(name=x['proxy'], url=x['source_url'], found=x['note'], refresh=x['refresh'], licence=x['licence']))
-    T = [('predictor', 'Signals that moved before prices', 'Passed the test: right sign named in advance, held after removing past price growth, and survived a check for luck.'),
-         ('boom or bust warning', 'Boom and bust warnings', 'Useful for spotting an overheated market, not for picking a winner.'),
-         ('watch only', 'Worth watching, not proven', 'They describe a city well but did not predict its prices.'), ('drop', 'Tested and dropped', 'No useful link with later prices.')]
-    put('proxies.json', dict(title='What moves before city prices do', lede=m['verdict'], skill=dict(title='How well anyone can forecast one city against another', rows=[dict(h=s['horizon'], a=s['miss_same_for_all_pp'], b=s['miss_best_rule_pp'], t=s['reading']) for s in m['skill_by_horizon']]),
-        groups=[dict(title=t, note=n, rows=g[k]) for k, t, n in T if g.get(k)], notes=[f"{m['tests_counted']:.0f} tests were run. {m['expected_by_luck']}", 'Graduates: ' + m['graduates_verdict'], 'Adding the survivors together: ' + m['composite']]))
-    report.append(f"signals: {len(m['final_list'])}, tests {m['tests_counted']}")
+    sys.path.insert(0, S + 'atlas'); import signals_fix
+    put('proxies.json', signals_fix.page(m)); report.append(f"signals: {len(m['final_list'])}, tests {m['tests_counted']}")
 
 # fair value: the model's own table, its tags, and the skeptic's changes
 r = safe('wf_0f64de1b-12c'); m = r.get('value:model'); k = r.get('value:skeptic') or {}
@@ -110,8 +114,9 @@ if isinstance(m, dict) and m.get('cities'):
     out = value_fix.apply(out)
     put('value.json', dict(cities=out, method=m['method'], national=m['national_view'], predicts=m['what_it_predicts'], gold=m['gold_and_equity_view'], cash=m['cash_adjustment'], weak=m['weak_points'], verdict=k.get('verdict', ''), safe=value_fix.SAFE))
     with open(S + 'value/model/city_values_final.csv', 'w') as f:
-        w = csv.writer(f); w.writerow(['id', 'gap_pct', 'tag', 'confidence', 'tilt', 'y', 'yq'])
-        for i, c in out.items(): w.writerow([i, '' if c['tag'] == 'cannot say' else c['gap'], c['tag'], c['conf'], '' if c['tilt'] is None else c['tilt'], '' if c['y'] is None else c['y'], c['yq']])
+        w = csv.writer(f); w.writerow(['id', 'gap_pct', 'tag', 'confidence', 'tilt', 'y', 'yq', 'y_low', 'y_high'])
+        for i, c in out.items(): w.writerow([i, '' if c['tag'] == 'cannot say' else c['gap'], c['tag'], c['conf'], '' if c['tilt'] is None else c['tilt'], '' if c['y'] is None else c['y'], c['yq'], *[('' if z is None else z) for z in (c.get('yr') or ['', ''])]])
+        for i, (a, b, d) in value_fix.EXTRA.items(): w.writerow([i, '', 'cannot say', '', '', a, 'C', b, d])
     report.append(f"values: {len(out)}, cannot say {sum(c['tag'] == 'cannot say' for c in out.values())}, tag changes {len(tags)}, corrections {n}, by hand {len(miss)}")
 
 print('\n'.join(report) or 'nothing finished yet')
