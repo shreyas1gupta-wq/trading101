@@ -7,7 +7,8 @@ Phi=lambda x:.5*(1+erf(x/sqrt(2)))
 P=dict(gap_target=0.45,      # top fifth minus bottom fifth, points of real price growth a year (US 0.6, UK cities 0.4, Asia 0.4, research 0.5)
        grad_half=0.20,       # tested: +-0.20 at the extremes, gap between fifths 0.32
        sd_city={1:5.6,3:3.6,5:2.9,10:2.06,30:1.0},  # how far one city strays from the average, NHB 50 cities 2013-26; 30y from India trend plus US, UK, Japan, Korea
-       real_mid={1:0.0,3:0.0,5:0.0,10:1.0,30:1.4}, real_lo={1:-8,3:-6,5:-5,10:-2,30:-1.1}, real_hi={1:12,3:10,5:8,10:6,30:4.0},
+       real_mid={1:0.0,3:0.0,5:0.0,10:1.0,30:1.4}, real_lo={1:-9.2,3:-6.8,5:-5.6,10:-3.0,30:-0.9}, real_hi={1:10.2,3:7.4,5:6.0,10:5.2,30:3.8},      # one city, 8 futures in 10, tested on unseen countries and years
+       flat_lo={1:-20.,3:-9.5,5:-7.4,10:-4.0,30:-1.9}, flat_hi={1:20.,3:10.,5:7.7,10:6.2,30:4.9},      # one flat in it, with uncertain inflation: used by the calculators
        infl_short=4.03, infl_long=4.0, runup_half=0.50)
 c=pd.read_csv(places.LIST).set_index('id'); NX=pd.read_csv(F+'next25_effects.csv').set_index('id') if places.READY else pd.DataFrame(); A=json.load(open(S+'atlas/data/atlas.json')); a={x['id']:x for x in A['cities']}
 def rd(f,col,nx):
@@ -55,7 +56,7 @@ for j,i in enumerate(c.index):
     f={}
     for h in (1,3,5,10,30):
         pi=P['infl_short'] if h<=5 else P['infl_long']; t10=TEN.get(int(i),0) if h==10 else 0; sh=float(tilt[i]) if h==30 else (t10 if h==10 else (LEAN.get(int(i),0) if h==1 else 0))
-        f[h]=dict(lo=round(P['real_lo'][h]+sh,2),mid=round(P['real_mid'][h]+sh,2),hi=round(P['real_hi'][h]+sh,2),tilt=round(sh,2),odds=round(100*Phi(sh/P['sd_city'][h])))
+        f[h]=dict(lo=round(P['real_lo'][h]+sh,2),mid=round(P['real_mid'][h]+sh,2),hi=round(P['real_hi'][h]+sh,2),tilt=round(sh,2),odds=round(100*Phi(sh/P['sd_city'][h])),dlo=round(P['flat_lo'][h]+sh,2),dhi=round(P['flat_hi'][h]+sh,2))
     parts=[dict(k='graduates',v=round(float(T.loc[i,'graduates']),3),tested=True)]+[dict(k=x,v=round(float(k*J.loc[i,x]),3),tested=False) for x in J.columns]+[dict(k='kind',v=round(float(ks*KIND[i]),3),tested=False)]
     out.append(dict(id=int(i),name=c.name[i],tilt=round(float(tilt[i]),3),odds30=f[30]['odds'],odds10=f[10]['odds'],parts=parts,f=f,top=round(float(top[j]),2),bot=round(float(bot[j]),2),runup=None if pd.isna(run[i]) else round(float(run[i]),2)))
 json.dump(dict(params={**P,'judged_keep':round(k,3)},cities=out),open(S+'atlas/data/model.json','w'),ensure_ascii=False,separators=(',',':'))

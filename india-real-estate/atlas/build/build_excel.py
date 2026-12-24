@@ -55,6 +55,7 @@ rows = [('How to use it', 'Yellow cells with blue text on the four calculator sh
         ('Growth', 'The price-growth ranges behind the deal calculator, after inflation, at 1, 3, 5, 10 and 30 years.'),
         ('States, Works, Localities, Patterns', 'All 36 states and territories; every dated project with our chance of it opening on time; areas inside the big cities; the pattern library with its Indian adjustment.'),
         ('Stress tests', 'The best 25 worked out again ten ways.'),
+        ('Odds, Model contest, Area clues', 'The curve of outcomes for 100 places over 5, 10 and 30 years; which of 11 models worked; and 25 clues about areas inside a city.'),
         ('Triggers, Trigger board, Failed ideas', 'What has moved prices, how sure we are, what has fired in each place today, and what failed the tests.'),
         ('Street and flat', 'What floor, facing, furniture, roads, metro, parks and distance from the centre add to price and to rent.'),
         ('Before you pay, Tax rules, State checks', 'The steps from first visit to sale, the tax at each one, and what to check in each state.'),
@@ -83,7 +84,7 @@ H = [1, 3, 5, 10, 30]; g = sheet('Growth', [30] + [10] * 15); title(g, 'Price gr
 head(g, 4, ['Place'] + [f'{h} y {k}' for h in H for k in ('low', 'middle', 'high')] + ['Duty and fees']); g.freeze_panes = 'B5'; g.column_dimensions['Q'].width = 12
 for i, c in enumerate(IDS, 5):
     g.cell(i, 1, C[c]['name']).font = f(bold=True)
-    for j, (h, k) in enumerate([(h, k) for h in H for k in ('lo', 'mid', 'hi')], 2): z = g.cell(i, j, MM[c]['f'][str(h)][k] / 100); z.number_format = '0.0%;-0.0%;0.0%'; z.font = f(color=BLUE)
+    for j, (h, k) in enumerate([(h, k) for h in H for k in ('lo', 'mid', 'hi')], 2): z = g.cell(i, j, MM[c]['f'][str(h)][{'lo': 'dlo', 'hi': 'dhi'}.get(k, k)] / 100); z.number_format = '0.0%;-0.0%;0.0%'; z.font = f(color=BLUE)
     z = g.cell(i, 17, (C[c].get('buy') or 7) / 100); z.number_format = '0.0%'; z.font = f(color=BLUE)
 # flows
 q = sheet('Deal flows', [8] + [15] * 14); title(q, 'Year by year', 'Feeds Deal check. Loan columns are per ₹1 borrowed, paid monthly.')
@@ -281,6 +282,17 @@ if HI: table('Since 1990', 'The longest price pairs we found', 'Official rates a
 if PH and PH.get('funds'):
     q = PH['quarters']; ids = sorted((int(i) for i in PH['cities']), key=lambda i: C[i]['name'])
     table('Price index', 'Lenders\' valuation index by city, June 2013 = the bank\'s own base', 'National Housing Bank reports, four-quarter averages. Three quarters in 2019-20 were never published and are filled by a straight line. Fund values are four-quarter averages too.', [('Quarter', 12, None), ('Consumer prices', 11, '0.0'), ('Nifty 50 fund', 10, '0.0'), ('Gold fund', 10, '#,##0'), ('Bond fund', 10, '0.0')] + [(C[i]['name'], 12, '0.0') for i in ids], [[q[n], PH['cpi4'][n], PH['funds']['shares'][n], PH['funds']['gold'][n], PH['funds']['gilt'][n]] + [PH['cities'][str(i)][n] for i in ids] for n in range(len(q))], 'B5')
+OD, MO, INN = J('odds.json'), J('models.json'), J('inner.json')
+if OD:
+    NM = {c['id']: c['name'] for c in A['cities']}; H3 = ('5', '10', '30'); P3 = OD['places']; per = lambda p, h: [p[h]['rk'], p[h]['b'][0], p[h]['v'][0]['q'][1], p[h]['v'][0]['q'][5], round(p[h]['v'][0]['loss']), round(p[h]['v'][0]['s7']), p[h]['t25'], p[h]['b'][1], round(p[h]['v'][1]['loss'])]
+    table('Odds', 'One flat in each of 100 places, held 5, 10 and 30 years', 'After rent, costs and tax, % a year. Every place gets the same price forecast, because no model could tell them apart: rent and buying costs set the order. Bad and good are 1 in 10. Chances are in 100; luck alone gives 25 for the best 25.',
+          [('Place', 30, None), ('Rent, % of price', 9, '0.0'), ('Rent is', 10, None), ('Buying costs, %', 9, '0.0')] + [(f'{h} years: {l}', w, z) for h in H3 for l, w, z in (('rank', 9, '0'), ('middle', 9, '0.0'), ('bad case', 9, '0.0'), ('good case', 9, '0.0'), ('loses money', 9, '0'), ('7% or more', 9, '0'), ('really ends in best 25', 11, '0'), ('middle, half borrowed', 11, '0.0'), ('loses money, half borrowed', 11, '0'))],
+          [[NM[int(i)], p['y'], p['yg'], p['buy']] + [x for h in H3 for x in per(p, h)] for i, p in sorted(P3.items(), key=lambda z: z[1]['10']['rk'])])
+if MO:
+    table('Model contest', '11 ways to forecast, scored on years and places they had not seen', 'Right order: 1 is perfect, 0 is chance. Right size: % better or worse than calling every place average. Good picks: of 100 top-quarter picks, how many ended in the better half (chance is 50).',
+          [('Test', 22, None), ('Model', 46, None), ('Right order', 10, '0.00'), ('Right size, %', 10, '0'), ('Good picks', 10, '0')], [[t['l'], r['n'], r['o'], r['s'], r['h']] for t in MO['tests'] for r in t['rows']])
+if INN:
+    table('Area clues', 'Which part of a city rises faster: 25 clues, none passed', 'Areas with most of each clue less those with least, inside the same city, points a year, 2015 to 2026.', [('Clue', 44, None), ('Verdict', 10, None), ('Points a year', 10, '0.0'), ('Low', 8, '0.0'), ('High', 8, '0.0'), ('What it means', 90, None)], [[r['n'], w, r['v'], r['lo'], r['hi'], r['t']] for w, L_ in (('leans', INN['lean']), ('nothing', INN['none'])) for r in L_])
 TR, STR = J('triggers.json'), J('street.json')
 if TR:
     CN = {c['id']: c['name'] for c in A['cities']}; WORD = {1: 'fired', 2: 'watch', 0: 'quiet'}
@@ -296,7 +308,7 @@ if STR:
           [('Feature', 46, None), ('Evidence', 10, None), ('Price, %', 9, '0.0'), ('Price, lowest reading', 11, '0.0'), ('Price, highest reading', 11, '0.0'), ('Rent, %', 9, '0.0'), ('Rent, lowest reading', 11, '0.0'), ('Rent, highest reading', 11, '0.0'), ('Rent less price, points', 12, '0.0'), ('What it means', 70, None)],
           [[r['n'], {'good': 'solid', 'weak': 'weak', 'none': 'nothing'}[r['w']], *r['price'][:3], *r['rent'][:3], round(r['rent'][0] - r['price'][0], 1), r['note']] for r in STR['rows']] + [[f"{r['n']} from the centre, against 3 to 6 km", 'solid', r['price'], None, None, r['rent'], None, None, r['rent'] - r['price'], 'Five big cities together.'] for r in STR['ring'][1:]])
 table('Sources', 'What each figure means and where it comes from', 'Dates are the period a figure describes.', [('Figure', 40, None), ('Covers', 9, '0'), ('Unit', 16, None), ('Date', 18, None), ('Source', 44, None), ('Licence', 40, None), ('Meaning', 70, None), ('Link', 9, None)], [[m['label'], m.get('n'), m['unit'], m.get('as_of', ''), m.get('src', ''), m.get('lic', ''), m.get('meaning', ''), m.get('url') or ''] for m in A['cityMetrics'] + A['stateMetrics']])
-order = ['Read me', 'Best 25', 'Stress tests', 'Before you pay', 'Tax rules', 'State checks', 'Deal check', 'Rent or buy', 'Build to rent', 'Build to sell', '10-year cases', 'Places', 'Fair value', 'Rent for the price', 'Rent by area', 'States', 'Ways to invest', 'REITs', 'Developers', 'Works', 'Market now', 'Triggers', 'Trigger board', 'Street and flat', 'Failed ideas', 'Calendar', 'Signals', 'Localities', 'Patterns', 'Since 1990', 'Price index', 'Growth', 'Deal flows', 'Rent flows', 'Loan grid', 'Sources']
+order = ['Read me', 'Best 25', 'Odds', 'Model contest', 'Area clues', 'Stress tests', 'Before you pay', 'Tax rules', 'State checks', 'Deal check', 'Rent or buy', 'Build to rent', 'Build to sell', '10-year cases', 'Places', 'Fair value', 'Rent for the price', 'Rent by area', 'States', 'Ways to invest', 'REITs', 'Developers', 'Works', 'Market now', 'Triggers', 'Trigger board', 'Street and flat', 'Failed ideas', 'Calendar', 'Signals', 'Localities', 'Patterns', 'Since 1990', 'Price index', 'Growth', 'Deal flows', 'Rent flows', 'Loan grid', 'Sources']
 left = [n for n in wb.sheetnames if n not in order]; assert not left, ('sheets missing from the order', left)
 wb._sheets = [wb[n] for n in order if n in wb.sheetnames]; wb.active = 0
 tabs = {'Deal check': 'D22B1F', 'Build to rent': 'D22B1F', 'Build to sell': 'D22B1F', 'Best 25': '2A6D94', 'Read me': '0B1C26'}

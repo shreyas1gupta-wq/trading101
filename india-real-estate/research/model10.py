@@ -2,7 +2,7 @@
 import json, os, csv, numpy as np, pandas as pd
 S='/tmp/claude-0/s/368265425706/scratchpad/'; A=json.load(open(S+'atlas/data/atlas.json')); C={c['id']:c for c in A['cities']}; ST={s['name']:s for s in A['states']}
 idx=sorted(C); g5=pd.Series({i:C[i]['g5'] for i in idx},dtype=float); grad=pd.Series({i:C[i]['grad'] for i in idx},dtype=float)
-P=dict(age=0.7,infl=4.0,real_mid=1.0,sd_lo=2.34,sd_hi=3.90,sd_flat=1.3,rent_growth=4.0,lost=.35,tax=.312,cgt=.13,broker=.0118,loan_rate=8.5,years=10,runup=.50,stock=.25,land=.5,value_per10=.20,value_cap=.6)
+P=dict(age=0.7,infl=4.0,real_mid=1.0,sd_lo=3.05,sd_hi=3.6,sd_flat=1.9,infl_sd=1.28,rent_growth=4.0,lost=.35,tax=.312,cgt=.13,broker=.0118,loan_rate=8.5,years=10,runup=.50,stock=.25,land=.5,value_per10=.20,value_cap=.6)
 r01=lambda s:(2*s.rank(pct=True)-1-1/s.notna().sum())
 T=pd.DataFrame(index=idx); cy=pd.read_csv(S+'model/cycle_tilt.csv').set_index('id')['tilt'].astype(float).reindex(idx); T['cycle']=cy; pass  # graduates carry no weight at 10 years: the link in India reverses between periods and registered prices do not confirm it
 land=pd.read_csv(S+'forces/land_supply_city_scores.csv').set_index('id')['scarcity_effect_judg'].astype(float).reindex(idx)
@@ -24,17 +24,18 @@ def irr(fl):      # fl: draws x (n+1)
         m=(lo+hi)/2; v=(fl/(1+m[:,None])**t).sum(1); lo=np.where(v>0,m,lo); hi=np.where(v>0,hi,m)
     return (lo+hi)/2*100
 rng=np.random.default_rng(20261223); Z=np.sort(rng.standard_normal(6000)); E=rng.standard_normal(6000); N=P['years']; NOISE=np.where(Z<0,Z*P['sd_lo'],Z*P['sd_hi'])+E*P['sd_flat']; NOISE-=np.median(NOISE)      # a single flat's own luck lifts the middle of a lopsided range by 0.25 points: taken out, so the middle flat gets the middle price path and the calculators agree
+INF=P['infl']+P['infl_sd']*np.random.default_rng(77).standard_normal(len(Z)); INF-=np.median(INF)-P['infl']; NOISE-=np.median(NOISE+INF-P['infl'])      # ten-year average inflation is not known either; rents move with it
 def run(i,loan=0.,real=None):
-    b=C[i].get('buy') or 7.0; cost=1+b/100+P['broker']; g=(P['real_mid']-P['age']+tilt[i] if real is None else real)+NOISE; nom=(1+g/100)*(1+P['infl']/100); sale=nom**N*(1-P['broker']); R=y_used[i]/100*(1+P['rent_growth']/100)**np.arange(N); kept=R*(1-P['lost']); after=np.zeros(N)
+    b=C[i].get('buy') or 7.0; cost=1+b/100+P['broker']; g=(P['real_mid']-P['age']+tilt[i] if real is None else real)+NOISE; nom=(1+g/100)*(1+INF/100); sale=nom**N*(1-P['broker']); R=y_used[i]/100*(1+(P['rent_growth']+INF[:,None]-P['infl'])/100)**np.arange(N); kept=R*(1-P['lost']); after=np.zeros((N,len(Z)))
     r=P['loan_rate']/1200; emi=loan*r/(1-(1+r)**-240) if loan else 0; bal=loan; F=np.zeros((len(Z),N+1)); F[:,0]=-(cost-loan)
     for t in range(1,N+1):
         pay=0; inte=0
         if loan:
             for _ in range(12): it=bal*r; p=emi-it; bal-=p; pay+=emi; inte+=it
-        after[t-1]=kept[t-1]-max(0,R[t-1]*.95*.7-inte)*P['tax']
+        after[t-1]=kept[:,t-1]-np.maximum(0,R[:,t-1]*.95*.7-inte)*P['tax']
         F[:,t]=after[t-1]-pay
-    F[:,N]+=sale-P['cgt']*np.maximum(0,sale-cost)-bal; x=irr(F); inn=cost-loan+(sum(max(0,-(after[t]-emi*12)) for t in range(N)) if loan else 0); back=F[:,1:].clip(0).sum(1); q=np.percentile(x,[25,75]); 
-    return dict(bear=x[x<=q[0]].mean(),base=np.median(x),bull=x[x>=q[1]].mean(),p10=np.percentile(x,10),p90=np.percentile(x,90),loss=(x<0).mean()*100,infl=(x<P['infl']).mean()*100,bond=(x>5).mean()*100,seven=(x>=7).mean()*100,ten=(x>=10).mean()*100)
+    F[:,N]+=sale-P['cgt']*np.maximum(0,sale-cost)-bal; x=irr(F); inn=cost-loan+(0 if loan else 0); back=F[:,1:].clip(0).sum(1); q=np.percentile(x,[25,75]); 
+    return dict(bear=x[x<=q[0]].mean(),base=np.median(x),bull=x[x>=q[1]].mean(),p10=np.percentile(x,10),p90=np.percentile(x,90),loss=(x<0).mean()*100,infl=(x<INF).mean()*100,bond=(x>5).mean()*100,seven=(x>=7).mean()*100,ten=(x>=10).mean()*100)
 RG=json.load(open(S+'value/inputs/rents_final.json')) if os.path.exists(S+'value/inputs/rents_final.json') else {}
 out=[]
 for i in idx:

@@ -3,7 +3,7 @@ from scipy.optimize import brentq
 from scipy.stats import norm
 M={c['id']:c for c in json.load(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/data/model.json'))['cities']}
 def growth(cid,y,k):
-    import math; f=M[cid]['f']; hs=[1,3,5,10,30]; g=lambda h:f[str(h)][k]
+    import math; f=M[cid]['f']; hs=[1,3,5,10,30]; k={'lo':'dlo','hi':'dhi'}.get(k,k); g=lambda h:f[str(h)][k]
     if y<=1: return g(1)
     for a,b in zip(hs,hs[1:]):
         if y<=b: w=(math.log(y)-math.log(a))/(math.log(b)-math.log(a)); return g(a)*(1-w)+g(b)*w
