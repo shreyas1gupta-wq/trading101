@@ -4,8 +4,9 @@
 "h": "How the 30-year odds are made",
 "p": [
 "Every place starts at 50 in 100, a coin toss against the average Indian city.",
-"The 2011 share of graduates moves a place by up to 0.20 points of yearly price growth either way. This is the only effect tested over decades, and only abroad: the Indian record is too short and mixed to confirm it.",
-"Eight specialists judged other forces: land and building rules, factories, people moving, state finances, AI, heat and water, and price against pay. Their combined size was cut to about a quarter, so that the best fifth of places beats the worst fifth by 0.45 points a year. That is what the tests abroad support.",
+"Half of a place's score comes from its own facts. The other half comes from the kind of place it is, averaged over six futures and corrected by a red team.",
+"Among its own facts, the 2011 share of graduates moves a place by up to 0.10 points of yearly price growth either way. This is the only effect tested over decades, and only abroad: the Indian record is too short and mixed to confirm it.",
+"Eight specialists judged other forces: land and building rules, factories, people moving, state finances, AI, heat and water, and price against pay, and transport. Everything together is scaled so that the best fifth of places beats the worst fifth by 0.45 points a year. That is what the tests abroad support.",
 "A single city strays from its estimate by about 1 point a year over 30 years. Dividing the first number by the second gives the odds, which is why none falls far from 50.",
 "We re-weighted the forces 2,000 ways at random. A place marked with a dot kept its position in at least 9 of 10."
 ]
@@ -15,7 +16,8 @@
 "p": [
 "1, 3 and 5 years: the middle equals inflation (4.0% a year, the average of the last three years). No city rule beat this in tests on 50 Indian cities.",
 "10 years: the middle is 1% a year above inflation, moved up or down a little for the stage of each place's price cycle, its land limits and its price against fair value.",
-"30 years: the middle is 1.7% a year above inflation. Tests on 30 countries point to 1.5% to 2.0% for India once ageing is counted, and 13 countries that passed India's income level since 1939 had a middle of 1.8%.",
+"30 years: the middle is 1.4% a year above inflation, the odds-weighted middle of six futures. India's own homes did 1.5% to 2.5% from 1990 to 2026, and 13 countries that passed India's income level since 1939 had a middle of 1.8%. We go lower because India will age and its homes start dear.",
+"We checked the ranges on 50 Indian cities since 2013. They held 90, 93, 93 and 83 times in 100 at 1, 3, 5 and 10 years, against the 80 we aim for. At ten years every miss was on the low side.",
 "Ranges come from how home prices behaved in up to 57 countries, plus how far single Indian cities strayed from the average.",
 "Since June 2013 the average of 50 Indian cities has only kept pace with inflation, on lenders' valuations. The RBI's registered-price index beat it by 1.3% a year."
 ]

@@ -39,7 +39,7 @@ if isinstance(m, dict) and m.get('routes'):
         sections=[dict(h='Working with a developer or landowner', p=m['partnership_maths']),
                   dict(h='Three sensible mixes', p=[f"{q['name']}: {q['mix']}. Middle case {q['irr_mid']}% a year after tax, {q['chance_loss']:.0f} in 100 chance of a loss. {q['why']}" for q in m['portfolio_ideas']]),
                   dict(h='Building it yourself: worked examples', p=m['building_calculator']['worked_examples']),
-                  dict(h='What these numbers rest on', p=m['assumptions'] + m['weak_points'], warn=True)],
+                  dict(h='Where this could be wrong', p=m['weak_points'], warn=True), dict(h='Every assumption, with its evidence', p=m['assumptions'], fold=True)],
         build=m['building_calculator'], sources=src[:120]))
 
 # patterns
@@ -106,7 +106,9 @@ if isinstance(m, dict) and m.get('cities'):
     for c in m['cities']:
         q = F[c['id']]; t = tags.get(c['id'], c['tag']); t = 'cannot say' if c['id'] in no else t
         out[c['id']] = dict(p=num(q['price_psf']), lo=num(q['fair_low']), mid=num(q['fair_mid']), hi=num(q['fair_high']), gap=c['gap_pct'], tag=t, conf=c['confidence'], why=c['why'], typ=num(q['gap_vs_typical_pct']), vs=q['tag_against_typical_place'], rt=[num(q[z]) for z in ('v_rent', 'v_income', 'v_cost', 'v_peers')], w=[num(q[z]) for z in ('w_rent', 'w_income', 'w_cost', 'w_peers')], y=num(q['gross_yield']), yq=q['yield_quality'][:1], reach=num(q['reach_pct']), own=num(q['own_past_gap_pct']), tilt=num(q['value_tilt_10y_pts_a_year']), live=num(q['fair_mid_if_you_live_in_it']))
-    put('value.json', dict(cities=out, method=m['method'], national=m['national_view'], predicts=m['what_it_predicts'], gold=m['gold_and_equity_view'], cash=m['cash_adjustment'], weak=m['weak_points'], verdict=k.get('verdict', ''), safe=k.get('safe_claims', [])))
+    sys.path.insert(0, S + 'atlas'); import value_fix
+    out = value_fix.apply(out)
+    put('value.json', dict(cities=out, method=m['method'], national=m['national_view'], predicts=m['what_it_predicts'], gold=m['gold_and_equity_view'], cash=m['cash_adjustment'], weak=m['weak_points'], verdict=k.get('verdict', ''), safe=value_fix.SAFE))
     with open(S + 'value/model/city_values_final.csv', 'w') as f:
         w = csv.writer(f); w.writerow(['id', 'gap_pct', 'tag', 'confidence', 'tilt', 'y', 'yq'])
         for i, c in out.items(): w.writerow([i, '' if c['tag'] == 'cannot say' else c['gap'], c['tag'], c['conf'], '' if c['tilt'] is None else c['tilt'], '' if c['y'] is None else c['y'], c['yq']])

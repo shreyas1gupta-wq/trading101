@@ -2,17 +2,23 @@
 import json, os, datetime as dt, statistics as st, csv
 S='/tmp/claude-0/s/368265425706/scratchpad/'; H=json.load(open(S+'atlas/data/price-history.json')); CODE={'120716':'shares','105463':'gold','120792':'gilt'}
 raw={k:{} for k in CODE.values()}
-for f in sorted(os.listdir(S+'machine/dl')):
-    if not f.startswith('q_'): continue
-    e=f[2:12]; best={}
-    for l in open(S+'machine/dl/'+f,errors='ignore'):
-        p=l.strip().split(';')
-        if p[0] in CODE and len(p)>=8:
-            try: d=dt.datetime.strptime(p[-1],'%d-%b-%Y').date(); v=float(p[-2])
-            except ValueError: continue
-            k=CODE[p[0]]
-            if k not in best or d>best[k][0]: best[k]=(d,v)
-    for k,(d,v) in best.items(): raw[k][e]=v
+if os.path.isdir(S+'machine/dl'):
+    for f in sorted(os.listdir(S+'machine/dl')):
+        if not f.startswith('q_'): continue
+        e=f[2:12]; best={}
+        for l in open(S+'machine/dl/'+f,errors='ignore'):
+            p=l.strip().split(';')
+            if p[0] in CODE and len(p)>=8:
+                try: d=dt.datetime.strptime(p[-1],'%d-%b-%Y').date(); v=float(p[-2])
+                except ValueError: continue
+                k=CODE[p[0]]
+                if k not in best or d>best[k][0]: best[k]=(d,v)
+        for k,(d,v) in best.items(): raw[k][e]=v
+    csv.writer(open(S+'machine/funds.csv','w',newline='')).writerows([['date',*raw]]+[[e,*[raw[k].get(e,'') for k in raw]] for e in sorted(raw['gold'])])
+else:                                                   # the pack carries only the quarter-end values
+    for q in csv.DictReader(open(S+'machine/funds.csv')):
+        for k in raw:
+            if q[k]: raw[k][q['date']]=float(q[k])
 last=None                       # the gold fund split its units 100 to 1 at some point: rejoin the series
 for e in sorted(raw['gold']):
     v=raw['gold'][e]; f=1

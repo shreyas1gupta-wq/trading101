@@ -17,7 +17,7 @@ if os.path.exists(f):
 else: T['value']=np.nan
 tilt=T.fillna(0).sum(axis=1).clip(-1.2,1.2)
 yf=S+'value/inputs/rents.csv'; Y=pd.read_csv(f).set_index('id')['y'].astype(float).reindex(idx) if os.path.exists(f) else pd.read_csv(yf).set_index('id')['gross_yield_mid'].astype(float).reindex(idx)
-own=pd.Series({i:(C[i].get('y_mb') or C[i].get('y_gpg')) for i in idx},dtype=float); y=Y.fillna(own); ymed=float(y.median()) if y.notna().any() else 3.6; y_used=y.fillna(ymed)
+_yq=pd.read_csv(f).set_index('id')['yq'].reindex(idx) if os.path.exists(f) else pd.Series(index=idx,dtype=object); measured=_yq.isin(['A','B','C']); own=pd.Series({i:(C[i].get('y_mb') or C[i].get('y_gpg')) for i in idx},dtype=float); y=Y.fillna(own); ymed=float(y.median()) if y.notna().any() else 3.6; y_used=y.fillna(ymed)
 def irr(fl):      # fl: draws x (n+1)
     lo=np.full(len(fl),-.95); hi=np.full(len(fl),1.); t=np.arange(fl.shape[1])
     for _ in range(26):
@@ -37,7 +37,17 @@ def run(i,loan=0.,real=None):
     return dict(bear=x[x<=q[0]].mean(),base=np.median(x),bull=x[x>=q[1]].mean(),p10=np.percentile(x,10),p90=np.percentile(x,90),loss=(x<0).mean()*100,infl=(x<P['infl']).mean()*100,bond=(x>5).mean()*100,seven=(x>=7).mean()*100,ten=(x>=10).mean()*100)
 out=[]
 for i in idx:
-    u=run(i); l=run(i,.5); out.append(dict(id=i,name=C[i]['name'],tilt=round(float(tilt[i]),2),y=round(float(y_used[i]),1),y_known=bool(pd.notna(y[i])),parts={k:(None if pd.isna(T.loc[i,k]) else round(float(T.loc[i,k]),2)) for k in T.columns},**{k:round(float(v),1) for k,v in u.items()},loan={k:round(float(v),1) for k,v in l.items()}))
+    u=run(i); l=run(i,.5); out.append(dict(id=i,name=C[i]['name'],tilt=round(float(tilt[i]),2),y=round(float(y_used[i]),1),y_known=bool(measured[i]),parts={k:(None if pd.isna(T.loc[i,k]) else round(float(T.loc[i,k]),2)) for k in T.columns},**{k:round(float(v),1) for k,v in u.items()},loan={k:round(float(v),1) for k,v in l.items()}))
+# how sure is the order? shake every input by its own error and count how often each place lands in the best 25
+base=pd.Series({o['id']:o['base'] for o in out},dtype=float); _y,_t=y_used.copy(),tilt.copy(); q=10; b0=run(q)['base']; y_used[q]=_y[q]+.5; dy=(run(q)['base']-b0)/.5; y_used[q]=_y[q]; tilt[q]=_t[q]+.5; dt=(run(q)['base']-b0)/.5; tilt[q]=_t[q]
+vj=json.load(open(S+'atlas/data/value.json'))['cities'] if os.path.exists(S+'atlas/data/value.json') else {}
+def yr(i):
+    r=(vj.get(str(i)) or {}).get('yr') or [None,None]; return np.log(r[1]/r[0])/2.563 if r[0] and r[1] else np.log(5.1/2.6)/2.563
+sy=np.array([yr(i) for i in idx]); r2=np.random.default_rng(7); K=4000; Yv=y_used.to_numpy(dtype=float); part=T.fillna(0).to_numpy(); B0=base.reindex(idx).to_numpy(); hits=np.zeros(len(idx)); low=np.zeros(len(idx))
+for _ in range(K):
+    ys=Yv*np.exp(r2.standard_normal(len(idx))*sy); w=np.clip(r2.normal(1,.6,part.shape[1]),0,None); ts=np.clip(part@w,-1.2,1.2)+r2.normal(0,.25,len(idx)); e=B0+dy*(ys-Yv)+dt*(ts-tilt.to_numpy()); o=np.argsort(-e); hits[o[:25]]+=1; low[o[-25:]]+=1
+for j,o in enumerate(out): o['p25']=round(100*hits[j]/K); o['b25']=round(100*low[j]/K)
+print('one point of rent moves the return by',round(dy,2),'and one point of growth by',round(dt,2),'| places at 60% or more to belong in the best 25:',[o['name'] for o in out if o['p25']>=60],'| in the worst 25:',[o['name'] for o in out if o['b25']>=60])
 json.dump(dict(params=P,cities=out),open(S+'atlas/data/ten.json','w'),ensure_ascii=False,separators=(',',':'))
 d=pd.DataFrame(out).sort_values('base',ascending=False); pd.set_option('display.width',230)
-if __name__=='__main__': print(d[['id','name','tilt','y','y_known','bear','base','bull','loss','infl','bond','seven','ten']].head(28).to_string(index=False)); print('...'); print(d[['id','name','tilt','y','y_known','bear','base','bull','loss','infl','bond','seven','ten']].tail(8).to_string(index=False)); print('levered 50% example Bengaluru',[o['loan'] for o in out if o['id']==10])
+if __name__=='__main__': d=d.merge(pd.DataFrame(out)[['id','p25','b25']],on='id') if 'p25' not in d else d; print(d[['id','name','tilt','y','y_known','bear','base','bull','seven','p25','b25']].sort_values('p25',ascending=False).head(34).to_string(index=False)); print('...'); print(d[['id','name','tilt','y','y_known','bear','base','bull','loss','infl','bond','seven','ten']].tail(8).to_string(index=False)); print('levered 50% example Bengaluru',[o['loan'] for o in out if o['id']==10])

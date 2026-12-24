@@ -37,6 +37,7 @@ for res in (R, R2):
                             m = re.search(r'-?\d+(?:,\d+)*(?:\.\d+)?', str(v)); v = float(m.group().replace(',', '')) if m else None
                         l[f] = v; hit = True
             fixed += hit; missed += not hit
+sys.path.insert(0, S + 'atlas'); import area_fixes; print('area text that did not match', area_fixes.apply(C))
 gap = {}
 for res in (R, R2):
     for k, x in res.items():
@@ -71,5 +72,46 @@ for res in (R, R2):
         if isinstance(x, dict) and x.get('rules') and x.get('findings'): A = dict(headline=re.sub(r'\s*Full results:.*$', '', x['headline'], flags=re.S), findings=[dict(finding=re.sub(r'^(No|Yes)\. ', '', f.get('plain_words') or f['pattern']), title=f['pattern'], size=f['size'], evidence=f.get('cities_agree') or f.get('evidence') or '', strength=f['strength']) for f in x['findings']], rules=x['rules'], weak=x['weak_points'])
     for k, x in res.items():
         if isinstance(x, dict) and x.get('corrected_rules') and A: A['rules'] = x['corrected_rules']; A['verdict'] = x['verdict']; A['fails'] = x['does_not_hold']
+# what the skeptic changed: strengths, labels and the reading of a gap
+SK = R.get('inside:skeptic') or {}
+if A and SK:
+    A['headline'] = 'Inside a city, prices fall about 30% from 5 to 10 km out, and a low price nearly always comes with a low rent. Of 193 areas in ten cities, none passes all our tests for a real bargain today. Two are worth a visit: Noida Sectors 137 and 76.'
+    DOWN = {'An open metro station': ('weak', 'An open station may add 6 to 8%, but that rests on outside studies. Our own data cannot confirm it.'),
+            'A metro station still being built': ('cannot tell', 'We cannot tell whether a promised station adds anything: with 22 such areas, the test would miss any premium under about 24%.'),
+            'What happened when stations opened': ('weak', None), 'Last five years: core against the rest': ('weak', 'The centre rose slowest in Bengaluru. Elsewhere there was no difference.'),
+            'Dearer places yield less': ('weak', 'Rents climb a little more slowly than prices. Clear in Chennai, not in Delhi, Gurugram or Hyderabad.'),
+            'Locality matters as much as city': ('weak', 'Areas inside a city do differ, but two research firms rarely agree on which ones rose. We cannot tell which will win.'),
+            'Cheap for its location': ('weak', 'A place that is cheap for its location did not reliably catch up later.')}
+    for f in A['findings']:
+        for k, (st, tx) in DOWN.items():
+            if f['title'].startswith(k): f['strength'] = st; f['finding'] = tx or f['finding']
+    A['traps'] = [clean(x) for x in SK['value_traps']]; A['holds'] = [clean(x) for x in SK['holds']]; A['fails'] = [clean(x) for x in SK['does_not_hold']]
+    # no area passed every test for a bargain, so "good value" becomes "worth a look", and areas the second check contradicted lose it
+    out = json.loads(json.dumps(out, ensure_ascii=False).replace('marked good value', 'marked worth a look')); out = {int(k): v for k, v in out.items()}
+    NOT = {(1, 'lajpat nagar'): 'Second check: the low price came from one weak page; other portals ask far more.', (1, 'rohini (around sector 9)'): 'Second check: rent is about a third low as well, so this is a cheap area, not a bargain.', (1, 'dwarka (around sector 10)'): 'Second check: rent is about a quarter low as well, so this is a cheap area, not a bargain.', (1, 'mayur vihar phase 1'): 'Second check: rent is about a third low as well, so this is a cheap area, not a bargain.', (13, 'tollygunge'): 'Second check: priced well above what its location predicts, though the range is very wide.', (14, 'navrangpura'): 'Second check: our price source runs low in this city; another portal asks about 50% more.', (14, 'prahlad nagar (with satellite next door)'): 'Second check: our price source runs low in this city; another portal asks about 50% more.'}
+    for i, c in out.items():
+        for x in c['L']:
+            if x['call'] == 'good value': x['call'] = 'worth a look'
+            if (i, x['n'].lower()) in NOT: x['call'] = 'fair, for living in'; x['why'] = NOT.pop((i, x['n'].lower())) + ' ' + x['why']
+    if NOT: print('not found:', list(NOT))
+    V = {1: [('Dwarka (around Sector 10)', 'Dwarka (around Sector 10): planned and easier to check, but rent is low too'), ('Rohini (around Sector 9)', 'Rohini (around Sector 9): cheap to buy and cheap to rent'), ('Mayur Vihar Phase 1', 'Mayur Vihar Phase 1: society flats with a metro, low price and low rent'), ('Lajpat Nagar', 'Lajpat Nagar: only if registered prices near Rs 18,000 a sq ft turn up')], 10: [('Electronic City', 'Electronic City: an income idea at 4.1% gross, not a bargain')], 6: [('about 40% under Borivali', 'roughly 15 to 30% under Borivali, depending on the source,')], 13: [('Tollygunge near a Blue Line station:', 'Tollygunge near a Blue Line station, though it is priced above what its location predicts:')], 14: [('Navrangpura', 'Navrangpura: central with two metro lines; get a second price, because our source runs low here')]}
+    for i, L in V.items():
+        t = json.dumps(out[i]['value'], ensure_ascii=False)
+        for x, y in L:
+            if t.count(x) < 1: print('value text not found', i, x)
+            t = t.replace(x, y)
+        out[i]['value'] = json.loads(t)
+    LEAD = {(3, 'sector 137'): ('lead', 'Four outside asking prices agree and the yield is 3.4 to 3.9%. But the gap shrinks to 7% on distance alone, some societies have open disputes, and waterlogging is reported nearby.'),
+            (3, 'sector 76'): ('lead', 'Metro at the door and a normal rent. The gap is 9 to 21% depending on the method, at the edge of noise. Check registration tower by tower.'),
+            (10, 'electronic city'): ('income', 'An income idea, not a bargain: the 4.1% yield is the city norm. Water comes by tanker, jobs lean on IT services, and open land limits gains.'),
+            (1, 'lajpat nagar'): ('unclear', 'Our price came from one weak page. Other portals ask 20,000 to 31,000, which removes the discount.')}
+    for k, l in [((i, x['n'].lower()), x) for i, c in out.items() for x in c['L']]:
+        g = l['g']
+        if not g: continue
+        if k in LEAD: g['r'], g['w'] = LEAD[k]
+        thr = 50 if k[0] in (1, 6) else 35
+        g['big'] = int(abs(g['g']) >= thr and k[0] != 6)
+        if k[0] == 6: g['r'] = 'unclear'; g['w'] = ('One research firm\'s Mumbai levels are not comparable between areas, so read no bargain or excess into this gap. ' + g['w']).strip()
+        elif not g['big'] and g['r'] in ('dear', 'value'): g['r'] = 'unclear'
 json.dump(dict(cities=out, analysis=A), open(S + 'atlas/data/localities.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(out), 'cities,', n, 'localities, corrections', fixed, 'missed', missed, '| analysis', bool(A), '|', os.path.getsize(S + 'atlas/data/localities.json') // 1024, 'KB')
